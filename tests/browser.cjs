@@ -24,7 +24,7 @@ const path=require('node:path'),os=require('node:os');
     await p.goto(process.env.DEMO_URL||require('node:url').pathToFileURL(process.cwd()+'/index.html').href);
     await p.fill('#password','admin123');await click('#loginForm button');
     await p.waitForURL('**/systems.html');await shot('systems');
-    assert.match(await p.locator('a[href="placeholder.html"] h3').innerText(),/^敏感信息隐藏的攻防对抗系统$/);
+    assert.equal(await p.locator('a[href="placeholder.html"] h3').innerText(),'敏感信息隐藏的攻防对抗系统 SensHideDef');
     await link('secfed.html');await link('admin.html#jobs');
     await p.locator('#view-jobs.active').waitFor();
     await link('ui_demo.html');await p.fill('#rounds','1');await click('#btnGenerate');
