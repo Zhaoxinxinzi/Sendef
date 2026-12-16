@@ -1,0 +1,910 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>安全高效的联邦微调系统 SecFedPEFT · 管理后台</title>
+    <script src="auth.js"></script>
+    <script>FedAuth.require();</script>
+    <link rel="stylesheet" href="admin.css">
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="secfed.html" title="返回平台入口">
+          <div class="brand-mark">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2 7h10M7 2v10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h2 class="brand-title">安全高效的联邦微调系统 SecFedPEFT</h2>
+            <p class="brand-sub">管理控制台</p>
+          </div>
+        </a>
+        <nav class="nav">
+          <div class="nav-group">
+            <div class="nav-label">总览</div>
+            <button class="nav-item active" data-view="dashboard" type="button">
+              <svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+              仪表盘
+            </button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-label">联邦训练</div>
+            <button class="nav-item" data-view="clients" type="button">
+              <svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1.5"/><path d="M5 13V7M11 13V7"/></svg>
+              客户端
+            </button>
+            <button class="nav-item" data-view="jobs" type="button">
+              <svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h8M2 12h10"/></svg>
+              训练任务
+            </button>
+            <button class="nav-item" data-view="aggregation" type="button">
+              <svg viewBox="0 0 16 16"><circle cx="4" cy="8" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><path d="M6 7.5L10 4.5M6 8.5l4 3"/></svg>
+              聚合记录
+            </button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-label">资源</div>
+            <button class="nav-item" data-view="models" type="button">
+              <svg viewBox="0 0 16 16"><path d="M8 1l6 3.5v7L8 15 2 11.5v-7L8 1z"/></svg>
+              模型库
+            </button>
+            <button class="nav-item" data-view="datasets" type="button">
+              <svg viewBox="0 0 16 16"><path d="M2 3h12v3H2zM2 8h12v5H2z"/></svg>
+              数据集
+            </button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-label">系统</div>
+            <button class="nav-item" data-view="logs" type="button">
+              <svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h10"/></svg>
+              运行日志
+            </button>
+            <button class="nav-item" data-view="settings" type="button">
+              <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/></svg>
+              系统设置
+            </button>
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <a class="sidebar-link" href="systems.html">
+            <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+            系统选择
+          </a>
+          <a class="sidebar-link" href="secfed.html">
+            <svg viewBox="0 0 16 16"><path d="M3 7.5 8 3l5 4.5"/><path d="M5 7.2V13h6V7.2"/></svg>
+            平台入口
+          </a>
+          <a class="sidebar-link" href="ui_demo.html">
+            <svg viewBox="0 0 16 16"><path d="M6 3H3v10h10V10M9 2h5v5M9 7L14 2"/></svg>
+            客户端微调界面
+          </a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="menu-toggle ghost" id="menuToggle" type="button" aria-label="菜单">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+            </button>
+            <div>
+              <h1 id="pageTitle">仪表盘</h1>
+            </div>
+            <div class="topbar-divider"></div>
+            <p id="pageDesc">联邦训练全局概览</p>
+          </div>
+          <div class="topbar-right">
+            <span class="env-badge"><span class="env-dot"></span>模拟数据</span>
+            <div class="user-chip">
+              <span id="userName">管理员</span>
+              <button class="logout-btn" id="logoutBtn" type="button">退出</button>
+              <div class="user-avatar" id="userAvatar">管</div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content">
+          <!-- Dashboard -->
+          <section class="view active" id="view-dashboard">
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-label">在线客户端</div>
+                <div class="stat-value" id="statOnline">10<span class="stat-unit"> / 10</span></div>
+                <div class="stat-meta" id="statOnlineMeta">10 个客户端均在线</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">进行中任务</div>
+                <div class="stat-value" id="statRunning">1</div>
+                <div class="stat-meta" id="statRunningMeta">零填充 · Non-IID</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">最新准确率</div>
+                <div class="stat-value" id="statAcc">53.41<span class="stat-unit">%</span></div>
+                <div class="stat-meta" id="statAccMeta"><span class="up">+8.05%</span> 较上一轮</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">已完成通信轮次</div>
+                <div class="stat-value" id="statRounds">11</div>
+                <div class="stat-meta" id="statRoundsMeta">全部任务的已记录轮次</div>
+              </div>
+            </div>
+
+            <div class="panel-grid">
+              <div class="card">
+                <div class="card-hd">
+                  <div>
+                    <h3 class="card-title">评估准确率</h3>
+                    <p class="card-sub">job_a3f2 · 模块堆叠 · IID 均匀划分 · 10 客户端</p>
+                  </div>
+                  <span class="badge done">已完成</span>
+                </div>
+                <div class="card-bd">
+                  <div class="chart-wrap" id="accChart"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-hd">
+                  <h3 class="card-title">最近动态</h3>
+                </div>
+                <div class="card-bd">
+                  <ul class="timeline" id="activityList"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd">
+                <div>
+                  <h3 class="card-title">活跃任务</h3>
+                  <p class="card-sub">运行中或排队中</p>
+                </div>
+                <button class="ghost" type="button" data-goto="jobs">查看全部 →</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>任务 ID</th>
+                      <th>模型</th>
+                      <th>模式</th>
+                      <th>进度</th>
+                      <th>状态</th>
+                      <th>创建时间</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboardJobsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Clients -->
+          <section class="view" id="view-clients">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="input-wrap">
+                  <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
+                  <input class="search" id="clientSearch" placeholder="搜索客户端 ID" type="search" />
+                </div>
+                <select id="clientStatusFilter">
+                  <option value="all">全部状态</option>
+                  <option value="online">在线</option>
+                  <option value="offline">离线</option>
+                </select>
+              </div>
+              <div class="toolbar-right">
+                <button type="button" id="btnRefreshClients">刷新</button>
+                <button class="primary" type="button" id="btnAddClient">添加客户端</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>客户端</th>
+                      <th>状态</th>
+                      <th>LoRA Rank</th>
+                      <th>样本数</th>
+                      <th>最近上传</th>
+                      <th>延迟</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="clientsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Jobs -->
+          <section class="view" id="view-jobs">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="input-wrap">
+                  <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
+                  <input class="search" id="jobSearch" placeholder="搜索任务 ID 或模型" type="search" />
+                </div>
+                <select id="jobStatusFilter">
+                  <option value="all">全部状态</option>
+                  <option value="running">进行中</option>
+                  <option value="done">已完成</option>
+                  <option value="failed">失败</option>
+                  <option value="pending">排队中</option>
+                </select>
+              </div>
+              <div class="toolbar-right">
+                <button class="primary" type="button" id="btnNewJob">新建任务</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>任务 ID</th>
+                      <th>模型</th>
+                      <th>数据集</th>
+                      <th>数据划分</th>
+                      <th>模式</th>
+                      <th>轮次</th>
+                      <th>进度</th>
+                      <th>状态</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="jobsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Aggregation -->
+          <section class="view" id="view-aggregation">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <select id="aggJobFilter">
+                  <option value="job_a3f2">job_a3f2 — 堆叠 · IID · 3 轮</option>
+                  <option value="job_b7c1">job_b7c1 — 零填充 · Non-IID</option>
+                  <option value="job_d9e4">job_d9e4 — 堆叠 · 按标签</option>
+                  <option value="job_e1a8">job_e1a8 — 零填充 · 按样本量</option>
+                </select>
+              </div>
+              <div class="toolbar-right">
+                <button type="button" id="btnExportAgg">导出</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>轮次</th>
+                      <th>参与客户端</th>
+                      <th>聚合策略</th>
+                      <th>准确率</th>
+                      <th>耗时</th>
+                      <th>输出目录</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="aggTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Models -->
+          <section class="view" id="view-models">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="input-wrap">
+                  <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
+                  <input class="search" id="modelSearch" placeholder="搜索模型" type="search" />
+                </div>
+              </div>
+              <div class="toolbar-right">
+                <button class="primary" type="button" id="btnRegisterModel">注册模型</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>模型</th>
+                      <th>参数量</th>
+                      <th>LoRA 目标模块</th>
+                      <th>关联任务</th>
+                      <th>最近使用</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="modelsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Datasets -->
+          <section class="view" id="view-datasets">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="input-wrap">
+                  <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
+                  <input class="search" id="datasetSearch" placeholder="搜索数据集" type="search" />
+                </div>
+              </div>
+              <div class="toolbar-right">
+                <button class="primary" type="button" id="btnAddDataset">添加数据集</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>名称</th>
+                      <th>路径</th>
+                      <th>样本数</th>
+                      <th>分配客户端</th>
+                      <th>模板</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="datasetsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Logs -->
+          <section class="view" id="view-logs">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <select id="logLevelFilter">
+                  <option value="all">全部级别</option>
+                  <option value="info">INFO</option>
+                  <option value="warn">WARN</option>
+                  <option value="error">ERROR</option>
+                </select>
+                <div class="input-wrap">
+                  <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
+                  <input class="search" id="logSearch" placeholder="搜索日志" type="search" />
+                </div>
+              </div>
+              <div class="toolbar-right">
+                <button type="button" id="btnClearLogs">清空</button>
+                <button type="button" id="btnRefreshLogs">刷新</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-bd" style="padding:12px">
+                <div class="log-viewer" id="logOutput"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Settings -->
+          <section class="view" id="view-settings">
+            <div class="card">
+              <div class="card-hd">
+                <div>
+                  <h3 class="card-title">全局参数</h3>
+                  <p class="card-sub">联邦学习默认配置</p>
+                </div>
+              </div>
+              <div class="card-bd">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="cfgClients">客户端总数</label>
+                    <input id="cfgClients" type="number" value="10" min="1" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgFrac">每轮参与比例</label>
+                    <input id="cfgFrac" type="number" value="1" min="0.1" max="1" step="0.1" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgRounds">通信轮数</label>
+                    <input id="cfgRounds" type="number" value="3" min="1" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgEpochs">本地 Epoch 数</label>
+                    <input id="cfgEpochs" type="number" value="1" min="1" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgBatch">本地 Batch Size</label>
+                    <input id="cfgBatch" type="number" value="128" min="1" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgLr">学习率</label>
+                    <input id="cfgLr" type="text" value="3e-4" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgLoraR">LoRA 秩（Rank）</label>
+                    <input id="cfgLoraR" type="number" value="16" min="1" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgLoraAlpha">LoRA Alpha 系数</label>
+                    <input id="cfgLoraAlpha" type="number" value="32" min="1" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgStrategy">客户端选择策略</label>
+                    <select id="cfgStrategy">
+                      <option value="random">random</option>
+                      <option value="oort">oort</option>
+                      <option value="tier">tier</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cfgTemplate">Prompt 模板</label>
+                    <select id="cfgTemplate">
+                      <option value="alpaca">alpaca</option>
+                      <option value="alpaca_short">alpaca_short</option>
+                      <option value="vigogne">vigogne</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="hint" style="margin-top:18px">
+                  配置保存在浏览器本地，不会调用后端 API。
+                </p>
+                <div style="margin-top:16px;display:flex;gap:8px">
+                  <button class="primary" id="btnSaveSettings" type="button">保存</button>
+                  <button id="btnResetSettings" type="button">恢复默认</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-hd">
+          <h3 id="modalTitle">详情</h3>
+          <button class="ghost" id="modalClose" type="button" aria-label="关闭">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 3l8 8M11 3l-8 8"/></svg>
+          </button>
+        </div>
+        <div class="modal-bd"><pre id="modalBody"></pre></div>
+        <div class="modal-ft"><button id="modalOk" type="button">关闭</button></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const PAGE_META = {
+        dashboard: { title: "仪表盘", desc: "联邦训练全局概览" },
+        clients: { title: "客户端", desc: "节点连接状态与 LoRA 配置" },
+        jobs: { title: "训练任务", desc: "任务进度与结果管理" },
+        aggregation: { title: "聚合记录", desc: "各通信轮的聚合结果与准确率" },
+        models: { title: "模型库", desc: "已注册基座模型" },
+        datasets: { title: "数据集", desc: "数据路径与分配" },
+        logs: { title: "运行日志", desc: "服务端运行日志" },
+        settings: { title: "系统设置", desc: "全局超参数配置" },
+      };
+
+      const MOCK = {
+        clients: [
+          { id: "client_00", status: "online", rank: 16, samples: 5202, lastUpload: "2 分钟前", latency: "38ms" },
+          { id: "client_01", status: "online", rank: 16, samples: 5200, lastUpload: "2 分钟前", latency: "41ms" },
+          { id: "client_02", status: "online", rank: 16, samples: 5198, lastUpload: "1 分钟前", latency: "36ms" },
+          { id: "client_03", status: "online", rank: 16, samples: 5201, lastUpload: "3 分钟前", latency: "44ms" },
+          { id: "client_04", status: "online", rank: 16, samples: 5200, lastUpload: "2 分钟前", latency: "39ms" },
+          { id: "client_05", status: "online", rank: 16, samples: 5199, lastUpload: "4 分钟前", latency: "47ms" },
+          { id: "client_06", status: "online", rank: 16, samples: 5203, lastUpload: "3 分钟前", latency: "42ms" },
+          { id: "client_07", status: "online", rank: 16, samples: 5200, lastUpload: "2 分钟前", latency: "40ms" },
+          { id: "client_08", status: "online", rank: 16, samples: 5199, lastUpload: "5 分钟前", latency: "51ms" },
+          { id: "client_09", status: "online", rank: 16, samples: 5200, lastUpload: "3 分钟前", latency: "43ms" },
+        ],
+        jobs: [
+          { id: "job_a3f2", model: "meta-llama/Llama-2-7b-hf", dataset: "./data", partition: "IID 均匀划分", mode: "模块堆叠", modeKey: "stacking", clients: 10, epochs: 1, current: 3, total: 3, status: "done", created: "2026-06-16 09:12" },
+          { id: "job_b7c1", model: "google/gemma-2b", dataset: "./data_wiz", partition: "Non-IID（狄利克雷）", mode: "零填充", modeKey: "zero_padding", clients: 10, epochs: 1, current: 2, total: 5, status: "running", created: "2026-06-16 08:40" },
+          { id: "job_d9e4", model: "gpt2", dataset: "./data_mix", partition: "按标签划分", mode: "模块堆叠", modeKey: "stacking", clients: 5, epochs: 1, current: 5, total: 5, status: "done", created: "2026-06-15 16:20" },
+          { id: "job_e1a8", model: "meta-llama/Llama-2-7b-hf", dataset: "./data", partition: "按样本量划分", mode: "零填充", modeKey: "zero_padding", clients: 10, epochs: 1, current: 1, total: 3, status: "failed", created: "2026-06-15 11:05" },
+          { id: "job_f2b3", model: "google/gemma-2b", dataset: "./data", partition: "IID 均匀划分", mode: "模块堆叠", modeKey: "stacking", clients: 5, epochs: 1, current: 0, total: 3, status: "pending", created: "2026-06-16 10:01" },
+        ],
+        models: [
+          { name: "meta-llama/Llama-2-7b-hf", params: "7B", targets: "q_proj, v_proj", jobs: 2, lastUsed: "2026-06-16 09:12" },
+          { name: "google/gemma-2b", params: "2B", targets: "q_proj, v_proj", jobs: 2, lastUsed: "2026-06-16 08:40" },
+          { name: "gpt2", params: "124M", targets: "c_attn", jobs: 1, lastUsed: "2026-06-15 16:20" },
+        ],
+        datasets: [
+          { name: "Alpaca", path: "./data", samples: 52002, clients: 10, template: "alpaca" },
+          { name: "Wizard", path: "./data_wiz", samples: 143000, clients: 10, template: "alpaca" },
+          { name: "混合", path: "./data_mix", samples: 88000, clients: 5, template: "alpaca" },
+        ],
+        aggregation: {
+          job_a3f2: [
+            { round: 1, clients: 10, strategy: "模块堆叠", acc: 0.5013, duration: "3分48秒", outDir: "./outputs/stacking/job_a3f2/round_1" },
+            { round: 2, clients: 10, strategy: "模块堆叠", acc: 0.4536, duration: "4分12秒", outDir: "./outputs/stacking/job_a3f2/round_2" },
+            { round: 3, clients: 10, strategy: "模块堆叠", acc: 0.5341, duration: "4分05秒", outDir: "./outputs/stacking/job_a3f2/round_3" },
+          ],
+          job_b7c1: [
+            { round: 1, clients: 10, strategy: "零填充", acc: 0.2647, duration: "5分01秒", outDir: "./outputs/zero_padding/job_b7c1/round_1" },
+            { round: 2, clients: 10, strategy: "零填充", acc: 0.2091, duration: "4分55秒", outDir: "./outputs/zero_padding/job_b7c1/round_2" },
+          ],
+          job_d9e4: [
+            { round: 1, clients: 5, strategy: "模块堆叠", acc: 0.5185, duration: "2分10秒", outDir: "./outputs/stacking/job_d9e4/round_1" },
+            { round: 2, clients: 5, strategy: "模块堆叠", acc: 0.5563, duration: "2分18秒", outDir: "./outputs/stacking/job_d9e4/round_2" },
+            { round: 3, clients: 5, strategy: "模块堆叠", acc: 0.5388, duration: "2分22秒", outDir: "./outputs/stacking/job_d9e4/round_3" },
+            { round: 4, clients: 5, strategy: "模块堆叠", acc: 0.4803, duration: "2分15秒", outDir: "./outputs/stacking/job_d9e4/round_4" },
+            { round: 5, clients: 5, strategy: "模块堆叠", acc: 0.5609, duration: "2分20秒", outDir: "./outputs/stacking/job_d9e4/round_5" },
+          ],
+          job_e1a8: [
+            { round: 1, clients: 10, strategy: "零填充", acc: 0.3146, duration: "4分40秒", outDir: "./outputs/zero_padding/job_e1a8/round_1" },
+          ],
+        },
+        activities: [
+          { type: "success", title: "第 3 轮聚合完成", desc: "job_a3f2 · 准确率 53.41%", time: "5 分钟前" },
+          { type: "info", title: "client_02 上传 LoRA 权重", desc: "rank=16 · 模块堆叠", time: "6 分钟前" },
+          { type: "success", title: "job_d9e4 训练完成", desc: "5/5 轮 · 最终准确率 56.09%", time: "18 小时前" },
+          { type: "info", title: "job_b7c1 完成第 2 轮", desc: "零填充 · Non-IID · 准确率 20.91%", time: "1 小时前" },
+          { type: "warn", title: "job_e1a8 在第 1 轮失败", desc: "零填充 · 按样本量 · 准确率 31.46%", time: "昨天" },
+        ],
+        logs: [
+          { ts: "2026-06-16 10:14:22", lvl: "INFO", mod: "Aggregator", msg: "job_a3f2 第 3 轮聚合完成 · acc=0.5341" },
+          { ts: "2026-06-16 10:14:18", lvl: "INFO", mod: "Aggregator", msg: "已接收 10/10 个客户端适配器" },
+          { ts: "2026-06-16 10:12:01", lvl: "INFO", mod: "Eval", msg: "job_a3f2 最新准确率 53.41% · ./data · IID" },
+          { ts: "2026-06-16 10:11:44", lvl: "INFO", mod: "Storage", msg: "适配器已保存至 ./outputs/stacking/job_a3f2/round_3/" },
+          { ts: "2026-06-16 09:12:03", lvl: "INFO", mod: "Scheduler", msg: "创建 job_a3f2 · 模块堆叠 · IID · 10 客户端 · 3 轮 · 本地 1 epoch" },
+          { ts: "2026-06-16 08:40:17", lvl: "INFO", mod: "Scheduler", msg: "创建 job_b7c1 · 零填充 · Non-IID · 10 客户端 · 5 轮" },
+          { ts: "2026-06-16 08:40:20", lvl: "INFO", mod: "ClientMgr", msg: "已注册 10 个客户端 · LoRA rank=16" },
+        ],
+      };
+
+      const STATUS = {
+        online: '<span class="badge online">在线</span>',
+        offline: '<span class="badge offline">离线</span>',
+        running: '<span class="badge running">进行中</span>',
+        done: '<span class="badge done">已完成</span>',
+        failed: '<span class="badge failed">失败</span>',
+        pending: '<span class="badge pending">排队中</span>',
+      };
+
+      function pct(n) { return (n * 100).toFixed(2) + "%"; }
+
+      function progressCell(cur, total) {
+        const p = total ? Math.round((cur / total) * 100) : 0;
+        return `<div class="progress-cell"><div class="progress"><div class="progress-bar" style="width:${p}%"></div></div><span class="progress-label">${cur}/${total}</span></div>`;
+      }
+
+      function actionBtns(actions) {
+        return `<div class="btn-group">${actions.map(a => `<button class="link-btn ${a.cls||''}" data-action="${a.action}" ${Object.entries(a.data||{}).map(([k,v])=>`data-${k}="${v}"`).join(' ')}>${a.label}</button>`).join('')}</div>`;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function openModal(title, data) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalBody").textContent = JSON.stringify(data, null, 2);
+        document.getElementById("modal").classList.add("open");
+      }
+
+      function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+      function switchView(id) {
+        if (!PAGE_META[id]) id = "dashboard";
+        document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.view === id));
+        document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === `view-${id}`));
+        const m = PAGE_META[id];
+        document.getElementById("pageTitle").textContent = m.title;
+        document.getElementById("pageDesc").textContent = m.desc;
+        document.getElementById("sidebar").classList.remove("open");
+        if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+      }
+
+      function renderChart() {
+        const vals = (MOCK.aggregation.job_a3f2 || []).map((row) => row.acc);
+        const W = 520, H = 168, pad = { t: 14, r: 12, b: 28, l: 46 };
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const min = Math.min(...vals) * 0.96, max = Math.max(...vals) * 1.03;
+        const range = max - min || 1;
+        const label = "rgba(255,255,255,0.45)";
+        const pts = vals.map((v, i) => {
+          const x = pad.l + (vals.length === 1 ? iw / 2 : (i / (vals.length - 1)) * iw);
+          const y = pad.t + ih - ((v - min) / range) * ih;
+          return [x, y, v];
+        });
+        const line = pts.map((p) => `${p[0]},${p[1]}`).join(" ");
+        const area = `${pad.l},${pad.t + ih} ${line} ${pts[pts.length - 1][0]},${pad.t + ih}`;
+        const gridLines = [0, 0.5, 1].map((t) => {
+          const y = pad.t + ih * (1 - t);
+          const val = (min + range * t).toFixed(3);
+          return `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="rgba(255,255,255,0.08)"/>
+            <text x="${pad.l - 6}" y="${y + 3}" text-anchor="end" fill="${label}" font-size="10">${val}</text>`;
+        }).join("");
+        const dots = pts.map((p, i) =>
+          `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#2ee9a6" stroke="#0b1020" stroke-width="1.5"/>
+           <text x="${p[0]}" y="${H - 8}" text-anchor="middle" fill="${label}" font-size="10">R${i + 1}</text>`
+        ).join("");
+        document.getElementById("accChart").innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="准确率曲线">
+            ${gridLines}
+            <polygon points="${area}" fill="rgba(124,92,255,0.18)"/>
+            <polyline points="${line}" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+            ${dots}
+          </svg>
+          <div class="chart-legend">
+            <div class="chart-legend-item"><span class="chart-legend-dot"></span>各轮评估准确率</div>
+            <div class="chart-legend-item">最新: ${pct(vals[vals.length - 1])}</div>
+          </div>`;
+      }
+
+      function renderHeadline() {
+        const online = MOCK.clients.filter((c) => c.status === "online").length;
+        const running = MOCK.jobs.filter((j) => j.status === "running");
+        const pending = MOCK.jobs.filter((j) => j.status === "pending").length;
+        const series = (MOCK.aggregation.job_a3f2 || []).map((row) => row.acc);
+        const latest = series[series.length - 1];
+        const prev = series[series.length - 2];
+        const delta = (latest - prev) * 100;
+        const rounds = Object.values(MOCK.aggregation).reduce((n, rows) => n + rows.length, 0);
+        document.getElementById("statOnline").innerHTML = `${online}<span class="stat-unit"> / ${MOCK.clients.length}</span>`;
+        document.getElementById("statRunning").textContent = String(running.length);
+        document.getElementById("statRunningMeta").textContent = `${running.map((j) => `${j.mode} · ${j.partition}`).join("，")}${pending ? ` · ${pending} 个排队` : ""}`;
+        document.getElementById("statAcc").innerHTML = `${(latest * 100).toFixed(2)}<span class="stat-unit">%</span>`;
+        const sign = delta >= 0 ? "+" : "";
+        const cls = delta >= 0 ? "up" : "down";
+        document.getElementById("statAccMeta").innerHTML = `<span class="${cls}">${sign}${delta.toFixed(2)}%</span> 较上一轮`;
+        document.getElementById("statRounds").textContent = String(rounds);
+      }
+
+      function renderActivities() {
+        document.getElementById("activityList").innerHTML = MOCK.activities.map(a => `
+          <li class="timeline-item">
+            <div class="timeline-dot ${a.type}"></div>
+            <div class="timeline-body"><strong>${a.title}</strong><span>${a.desc}</span></div>
+            <span class="timeline-time">${a.time}</span>
+          </li>`).join("");
+      }
+
+      function renderDashboardJobs() {
+        const rows = MOCK.jobs.filter(j => j.status === "running" || j.status === "pending").slice(0, 4);
+        document.getElementById("dashboardJobsTable").innerHTML = rows.map(j => `
+          <tr>
+            <td class="mono">${j.id}</td>
+            <td>${j.model.split("/").pop()}</td>
+            <td>${j.mode}</td>
+            <td>${progressCell(j.current, j.total)}</td>
+            <td>${STATUS[j.status]}</td>
+            <td style="color:var(--text-3)">${j.created}</td>
+          </tr>`).join("");
+      }
+
+      function filterClients() {
+        const q = (document.getElementById("clientSearch").value || "").trim().toLowerCase();
+        const st = document.getElementById("clientStatusFilter").value;
+        return MOCK.clients.filter(c => (st === "all" || c.status === st) && (!q || c.id.includes(q)));
+      }
+
+      function renderClients() {
+        document.getElementById("clientsTable").innerHTML = filterClients().map(c => `
+          <tr>
+            <td class="mono">${c.id}</td>
+            <td>${STATUS[c.status]}</td>
+            <td>${c.rank}</td>
+            <td>${c.samples.toLocaleString()}</td>
+            <td style="color:var(--text-3)">${c.lastUpload}</td>
+            <td class="mono">${c.latency}</td>
+            <td>${actionBtns([
+              { label: "详情", action: "detail-client", data: { id: c.id }, cls: "accent" },
+              { label: "断开", action: "kick-client", data: { id: c.id }, cls: "danger" },
+            ])}</td>
+          </tr>`).join("");
+      }
+
+      function filterJobs() {
+        const q = (document.getElementById("jobSearch").value || "").trim().toLowerCase();
+        const st = document.getElementById("jobStatusFilter").value;
+        return MOCK.jobs.filter(j => (st === "all" || j.status === st) && (!q || j.id.includes(q) || j.model.toLowerCase().includes(q)));
+      }
+
+      function renderJobs() {
+        document.getElementById("jobsTable").innerHTML = filterJobs().map(j => {
+          const acts = [{ label: "详情", action: "detail-job", data: { id: j.id }, cls: "accent" }];
+          if (j.status === "running") acts.push({ label: "暂停", action: "pause-job", data: { id: j.id } });
+          if (j.status === "pending") acts.push({ label: "启动", action: "start-job", data: { id: j.id }, cls: "accent" });
+          return `<tr>
+            <td class="mono">${j.id}</td>
+            <td>${j.model}</td>
+            <td class="mono">${j.dataset}</td>
+            <td>${j.partition}</td>
+            <td>${j.mode}</td>
+            <td>${j.total}</td>
+            <td>${progressCell(j.current, j.total)}</td>
+            <td>${STATUS[j.status]}</td>
+            <td>${actionBtns(acts)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderAgg() {
+        const jobId = document.getElementById("aggJobFilter").value;
+        const job = MOCK.jobs.find((item) => item.id === jobId);
+        const totalClients = job ? job.clients : 10;
+        document.getElementById("aggTable").innerHTML = (MOCK.aggregation[jobId] || []).map(r => `
+          <tr>
+            <td>第 ${r.round} 轮</td>
+            <td>${r.clients}/${totalClients}</td>
+            <td>${r.strategy}</td>
+            <td class="mono">${pct(r.acc)}</td>
+            <td style="color:var(--text-3)">${r.duration}</td>
+            <td class="mono">${r.outDir}</td>
+            <td>${actionBtns([{ label: "详情", action: "detail-agg", data: { job: jobId, round: r.round }, cls: "accent" }])}</td>
+          </tr>`).join("");
+      }
+
+      function renderModels() {
+        const q = (document.getElementById("modelSearch").value || "").trim().toLowerCase();
+        document.getElementById("modelsTable").innerHTML = MOCK.models
+          .filter(m => !q || m.name.toLowerCase().includes(q))
+          .map(m => `<tr>
+            <td>${m.name}</td>
+            <td>${m.params}</td>
+            <td class="mono">${m.targets}</td>
+            <td>${m.jobs}</td>
+            <td style="color:var(--text-3)">${m.lastUsed}</td>
+            <td>${actionBtns([{ label: "详情", action: "detail-model", data: { name: m.name }, cls: "accent" }])}</td>
+          </tr>`).join("");
+      }
+
+      function renderDatasets() {
+        const q = (document.getElementById("datasetSearch").value || "").trim().toLowerCase();
+        document.getElementById("datasetsTable").innerHTML = MOCK.datasets
+          .filter(d => !q || d.path.includes(q) || d.name.toLowerCase().includes(q))
+          .map(d => `<tr>
+            <td>${d.name}</td>
+            <td class="mono">${d.path}</td>
+            <td>${d.samples.toLocaleString()}</td>
+            <td>${d.clients}</td>
+            <td class="mono">${d.template}</td>
+            <td>${actionBtns([{ label: "详情", action: "detail-dataset", data: { name: d.name }, cls: "accent" }])}</td>
+          </tr>`).join("");
+      }
+
+      function renderLogs() {
+        const q = (document.getElementById("logSearch").value || "").trim().toLowerCase();
+        const lv = document.getElementById("logLevelFilter").value;
+        document.getElementById("logOutput").innerHTML = MOCK.logs
+          .filter(l => (lv === "all" || l.lvl.toLowerCase() === lv) && (!q || l.msg.toLowerCase().includes(q) || l.mod.toLowerCase().includes(q)))
+          .map(l => `<div class="log-line"><span class="ts">[${l.ts}]</span> <span class="lvl-${l.lvl.toLowerCase()}">${l.lvl.padEnd(5)}</span> <span class="mod">${l.mod.padEnd(11)}</span> ${l.msg}</div>`)
+          .join("");
+      }
+
+      function loadSettings() {
+        try {
+          const s = JSON.parse(localStorage.getItem("fedpeft_admin_settings") || "null");
+          if (!s) return;
+          Object.entries(s).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.value = v; });
+        } catch (_) {}
+      }
+
+      function saveSettings() {
+        const ids = ["cfgClients","cfgFrac","cfgRounds","cfgEpochs","cfgBatch","cfgLr","cfgLoraR","cfgLoraAlpha","cfgStrategy","cfgTemplate"];
+        const s = {};
+        ids.forEach(id => { s[id] = document.getElementById(id).value; });
+        localStorage.setItem("fedpeft_admin_settings", JSON.stringify(s));
+        showToast("设置已保存到本地");
+      }
+
+      function resetSettings() {
+        localStorage.removeItem("fedpeft_admin_settings");
+        ["cfgClients:10","cfgFrac:1","cfgRounds:3","cfgEpochs:1","cfgBatch:128","cfgLr:3e-4","cfgLoraR:16","cfgLoraAlpha:32"].forEach(p => {
+          const [id, v] = p.split(":"); document.getElementById(id).value = v;
+        });
+        document.getElementById("cfgStrategy").value = "random";
+        document.getElementById("cfgTemplate").value = "alpaca";
+        showToast("已恢复默认设置");
+      }
+
+      function handleAction(ev) {
+        const btn = ev.target.closest("[data-action]");
+        if (!btn) return;
+        const a = btn.dataset.action;
+
+        if (a === "detail-client") {
+          const c = MOCK.clients.find(x => x.id === btn.dataset.id);
+          openModal(c.id, { ...c, gpu: "NVIDIA A100 40GB", ip: "10.0.12." + c.id.split("_")[1], lora_targets: ["q_proj","v_proj"] });
+        }
+        if (a === "kick-client") showToast(`已模拟断开 ${btn.dataset.id}`);
+        if (a === "detail-job") {
+          const j = MOCK.jobs.find(x => x.id === btn.dataset.id);
+          openModal(j.id, { ...j, hparams: { num_clients: j.clients, partition: j.partition, lora_r: 16, local_num_epochs: j.epochs }, outputs: MOCK.aggregation[j.id] || [] });
+        }
+        if (a === "pause-job") showToast(`已模拟暂停 ${btn.dataset.id}`);
+        if (a === "start-job") showToast(`已模拟启动 ${btn.dataset.id}`);
+        if (a === "detail-agg") {
+          const row = (MOCK.aggregation[btn.dataset.job] || []).find(r => r.round === Number(btn.dataset.round));
+          openModal(`${btn.dataset.job} · 第 ${btn.dataset.round} 轮`, { ...row, artifacts: [`${row.outDir}/adapter_model.bin`] });
+        }
+        if (a === "detail-model") {
+          const m = MOCK.models.find(x => x.name === btn.dataset.name);
+          openModal(m.name, { ...m, dtype: "float16" });
+        }
+        if (a === "detail-dataset") {
+          const d = MOCK.datasets.find(x => x.name === btn.dataset.name);
+          openModal(d.name, { ...d, split: "train" });
+        }
+      }
+
+      function init() {
+        renderChart();
+        renderHeadline();
+        renderActivities();
+        renderDashboardJobs();
+        renderClients();
+        renderJobs();
+        renderAgg();
+        renderModels();
+        renderDatasets();
+        renderLogs();
+        loadSettings();
+
+        document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+        document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.goto)));
+        document.getElementById("menuToggle").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+        document.getElementById("modalClose").addEventListener("click", closeModal);
+        document.getElementById("modalOk").addEventListener("click", closeModal);
+        document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
+        ["clientSearch","clientStatusFilter"].forEach(id => {
+          document.getElementById(id).addEventListener("input", renderClients);
+          document.getElementById(id).addEventListener("change", renderClients);
+        });
+        ["jobSearch","jobStatusFilter"].forEach(id => {
+          document.getElementById(id).addEventListener("input", renderJobs);
+          document.getElementById(id).addEventListener("change", renderJobs);
+        });
+        document.getElementById("modelSearch").addEventListener("input", renderModels);
+        document.getElementById("datasetSearch").addEventListener("input", renderDatasets);
+        document.getElementById("aggJobFilter").addEventListener("change", renderAgg);
+        ["logSearch","logLevelFilter"].forEach(id => {
+          document.getElementById(id).addEventListener("input", renderLogs);
+          document.getElementById(id).addEventListener("change", renderLogs);
+        });
+
+        document.getElementById("btnRefreshClients").addEventListener("click", () => { renderClients(); showToast("已刷新"); });
+        document.getElementById("btnAddClient").addEventListener("click", () => showToast("需接入后端 API"));
+        document.getElementById("btnNewJob").addEventListener("click", () => { window.location.href = "ui_demo.html"; });
+        document.getElementById("btnExportAgg").addEventListener("click", () => {
+          const id = document.getElementById("aggJobFilter").value;
+          openModal("导出", { job_id: id, records: MOCK.aggregation[id] });
+        });
+        document.getElementById("btnRegisterModel").addEventListener("click", () => showToast("需接入后端 API"));
+        document.getElementById("btnAddDataset").addEventListener("click", () => showToast("需接入后端 API"));
+        document.getElementById("btnClearLogs").addEventListener("click", () => { document.getElementById("logOutput").innerHTML = ""; });
+        document.getElementById("btnRefreshLogs").addEventListener("click", () => {
+          MOCK.logs.unshift({ ts: new Date().toISOString().slice(0,19).replace("T"," "), lvl: "INFO", mod: "System", msg: "日志流已刷新（模拟）" });
+          renderLogs();
+          showToast("已追加日志");
+        });
+        document.getElementById("btnSaveSettings").addEventListener("click", saveSettings);
+        document.getElementById("btnResetSettings").addEventListener("click", resetSettings);
+        document.querySelector(".content").addEventListener("click", handleAction);
+        var session = FedAuth.get();
+        if (session) {
+          document.getElementById("userName").textContent = session.name;
+          document.getElementById("userAvatar").textContent = session.name.slice(0, 1);
+        }
+        document.getElementById("logoutBtn").addEventListener("click", function () { FedAuth.logout(); });
+        const initial = location.hash.replace("#", "");
+        if (PAGE_META[initial]) switchView(initial);
+        window.addEventListener("hashchange", () => switchView(location.hash.replace("#", "")));
+      }
+
+      init();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,126 @@
+[hidden]{display:none!important}
+body{background-attachment:fixed;min-width:320px}
+button svg{vertical-align:middle;margin-right:6px}
+button:disabled{cursor:default;opacity:.5}
+button.tool svg{margin:0}
+a{text-decoration:none}
+a:hover{color:white;border-color:#a597ff}
+.row,.actions,.tabs,.steps,.steps button,.file,.check{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.spacer{flex:1}
+dialog{color:#f6f5ff;background:#1c2037;border:1px solid #ffffff22;border-radius:16px;width:min(92vw,480px);padding:20px}
+dialog::backdrop{background:#050719a8;backdrop-filter:blur(4px)}
+dialog h2{font-size:17px;margin:0}
+dialog label{display:block;margin:16px 0}
+dialog input{display:block;width:100%;background:#0b1020;border:1px solid var(--border);padding:10px;color:white;border-radius:10px;margin-top:6px}
+dialog pre{background:#080f20;border-radius:10px;padding:14px;overflow:auto;min-height:0}
+dialog p{line-height:1.75;color:#ffffffbf}
+.scroll{overflow:auto;max-width:100%}
+.scroll td,.scroll th{white-space:nowrap;max-width:320px;text-overflow:ellipsis;overflow:hidden}
+.chart{display:block;width:100%;fill:#ffffffa6;font:12px system-ui}
+.legend{text-align:center;color:#b39fff;font-size:12px}
+.legend b,.ok{color:#2ee9a6}
+.log-viewer{margin:14px}
+#consoleBody,#consoleBody .card,.panel-grid>*{min-width:0}
+#consoleBody .card{overflow:hidden}
+#consoleBody button svg{margin-right:4px}
+#consoleBody .card .card-bd{min-width:0}
+#consoleBody .toolbar select{max-width:100%}
+#consoleBody .nav-item{line-height:1.5}
+#client{font-size:13px;line-height:1.55}
+#client p{color:var(--muted)}
+#client .header-actions{align-items:center}
+#client button{font:500 13px system-ui}
+#client button.badge{font-size:12px}
+#client button:hover:not(:disabled){border-color:#ad9aff}
+#client .tabs{border-bottom:1px solid var(--border);gap:14px}
+#client .tabs button{border:0;border-radius:0;color:var(--muted);background:none;padding:14px 10px;border-bottom:2px solid transparent}
+#client .tabs .selected{color:#fff;border-color:#aa96ff}
+#client .tabs svg{color:#c6baff}
+#client .row.between{flex-wrap:wrap}
+#client .steps{padding:7px;gap:6px;margin:8px 0 16px;border-radius:var(--radius);border:1px solid var(--border);background:#090a1933}
+#client .steps button{flex:1;justify-content:center;color:var(--muted);border:1px solid transparent;background:none}
+#client .steps i{display:grid;place-items:center;width:22px;height:22px;background:#ffffff17;font-style:normal;border-radius:50%;flex:none}
+#client .steps .chosen,#client .controls .chosen{color:white;background:#7c5cff33;border-color:#ac94ff69}
+#client .steps .chosen i{background:#7c5cff}
+.cols,.formgrid,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#client .panel{min-width:0}
+#client .panel+.panel:not(.cols>*){margin-top:16px}
+#client .actions{margin-top:18px;flex-wrap:wrap}
+#client .controls{flex-wrap:wrap;justify-content:flex-start;margin:14px 0}
+#client .controls input,.controls label{min-width:145px;flex:1}
+#client .controls:last-child{margin-bottom:0}
+#client .controls input{margin:0}
+#client .card-bd>p:first-child{margin-top:0}
+#client label{display:block;margin-bottom:12px}
+#client fieldset{padding:0;border:none;margin:0;min-width:0}
+#client select,#client input:not([type]) ,#client input[type=number]{display:block;margin-top:6px;padding:11px 12px;border:1px solid #ffffff29;border-radius:12px;background:#0a0e1e8c;color:var(--text);width:100%;min-width:0}
+#client label.drop{cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;height:152px;border:1px dashed #b09aff91;background:#0a0e1e4d;border-radius:12px}
+#client .drop:hover{border-color:#2ee9a6}
+#client .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop svg,.file svg{color:#c4afff;flex:none}
+.file{overflow-wrap:anywhere;padding:12px;background:#ffffff0d;margin:12px 0;border-radius:10px}
+#client .check{display:flex;margin:6px 0;overflow-wrap:anywhere;padding:9px;background:#0a0e1e52;border:1px solid var(--border);border-radius:10px}
+#client .check:has(:checked){background:#7c5cff21;border-color:#9e83ff77;color:white}
+#client .check input{accent-color:#8769f8}
+.fields,.rounds{max-height:267px;overflow:auto}
+.check small{margin-left:auto}
+#client table{width:100%;border-collapse:collapse}
+#client td,#client th{padding:10px;text-align:left;border-bottom:1px solid var(--border);font-size:12px}
+#client th{color:var(--muted)}
+#client progress{display:block;margin:12px 0 18px;width:100%;height:8px;border-radius:10px;overflow:hidden;accent-color:#2ee9a6}
+#client progress::-webkit-progress-bar{background:#ffffff18}
+#client progress::-webkit-progress-value{background:linear-gradient(90deg,#7c5cff,#2ee9a6)}
+#client .stats{gap:8px;margin-bottom:14px}
+#client .stats div{background:#0a0e1e5c;padding:10px 14px;border-radius:12px}
+#client .stats strong{font-size:20px;display:block}
+#client small{color:var(--muted);font-size:12px}
+#client .rounds{max-height:190px;margin:8px 0 16px}
+#client .chart{max-height:158px}
+#client .purple{color:#b38bff}
+#client .cyan{color:#13d7fc}
+#client #stop:not(:empty){margin-top:14px}
+#client #live button+button,#stop button+button{margin-left:6px}
+#client:not([hidden])~.toast{position:fixed;right:20px;bottom:24px;background:#17192e;border:1px solid #afa7e355;border-radius:12px;padding:12px 16px;font-size:13px;opacity:0;pointer-events:none;max-width:90vw}
+#client:not([hidden])~.toast.show{opacity:1}
+@media(max-width:940px){
+ .cols{grid-template-columns:1fr}
+ #client .header{flex-wrap:wrap}
+ #client .header-actions{justify-content:flex-start;flex-shrink:1}
+ #client .steps{display:grid;grid-template-columns:repeat(2,1fr)}
+ #client .steps button{justify-content:flex-start;text-align:left}
+}
+@media(max-width:680px){
+ #client .tabs{gap:2px}
+ #client .tabs button{font-size:12px;flex:1;padding:8px 4px}
+ #client .tabs svg{display:block;margin:auto auto 5px}
+ #client .steps button{padding:7px 4px;gap:5px;font-size:12px}
+ #client .header-actions{gap:5px}
+ #client .header-actions .badge{padding:6px 9px}
+ #client .title{font-size:18px}
+ #client .row.between{margin-bottom:14px}
+ #client .steps{margin-top:14px}
+ #console .topbar-divider,#pageDesc,#console .env-badge{display:none}
+ #console .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #console .stat-card{padding:14px}
+ #console .stat-value{font-size:21px}
+ #console .panel-grid{grid-template-columns:1fr}
+ #console .topbar-left{gap:6px}
+ .sidebar.open:after{content:"";position:absolute;left:100%;top:0;width:calc(100vw - 100%);height:100%;background:#0006}
+}
+#client .train .drop{height:106px}
+#client .train .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#client .train .stats div{padding:10px 8px}
+#client .train .stats strong{font-size:17px}
+#client .train .stats small{font-size:11px}
+#client .train .legend{margin:6px 0 14px}
+#client .train .rounds{margin-bottom:14px;max-height:168px}
+#client .train .rounds th{position:sticky;top:0;background:#1b273b}
+#client input[type=text]{margin-top:6px}
+#client .header-actions .badge:hover,.steps button:hover,.tabs button:hover{background:#ffffff10}
+.badge,#userName{overflow:hidden;max-width:140px;text-overflow:ellipsis}
+@media(max-width:540px){
+  #client .train .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #client .tabs button{font-size:11px}
+  #client #live button{margin:4px 3px}
+}

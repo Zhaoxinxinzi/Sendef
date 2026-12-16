@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>面向领域大模型的敏感数据保护平台</title>
+    <script src="auth.js"></script>
+    <script>FedAuth.require();</script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1020;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-2: rgba(255, 255, 255, 0.09);
+        --border: rgba(255, 255, 255, 0.12);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.68);
+        --accent: #7c5cff;
+        --accent-2: #2ee9a6;
+        --shadow: 0 20px 80px rgba(0, 0, 0, 0.55);
+        --radius: 16px;
+        --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--text);
+        background: radial-gradient(1200px 700px at 15% 20%, rgba(124, 92, 255, 0.35), transparent 55%),
+          radial-gradient(900px 600px at 80% 30%, rgba(46, 233, 166, 0.22), transparent 60%),
+          radial-gradient(800px 550px at 55% 80%, rgba(255, 77, 109, 0.18), transparent 60%),
+          var(--bg);
+      }
+      a { color: inherit; text-decoration: none; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px 28px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.16);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+      .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+      .user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .logout {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .logout:hover { color: var(--text); border-color: rgba(124, 92, 255, 0.55); }
+      .page { max-width: 980px; margin: 0 auto; padding: 36px 20px 48px; }
+      .intro h2 { margin: 0; font-size: 20px; font-weight: 650; }
+      .intro p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+      .choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 22px;
+        align-items: stretch;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        min-height: 220px;
+        padding: 22px 20px 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: linear-gradient(180deg, var(--panel), rgba(255, 255, 255, 0.04));
+        box-shadow: var(--shadow);
+        transition: border-color 0.15s, transform 0.15s, background 0.15s;
+      }
+      .card:hover {
+        border-color: rgba(124, 92, 255, 0.55);
+        background: linear-gradient(180deg, var(--panel-2), rgba(255, 255, 255, 0.05));
+        transform: translateY(-2px);
+      }
+      .tag {
+        align-self: flex-start;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--accent-2);
+        font-size: 12px;
+      }
+      .card h3 { margin: 16px 0 0; font-size: 18px; line-height: 1.4; }
+      .card p { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; flex: 1; }
+      .enter { margin-top: 18px; font-size: 13px; font-weight: 650; color: var(--accent-2); }
+      @media (max-width: 800px) {
+        .choices { grid-template-columns: 1fr; }
+        .topbar { padding: 16px; align-items: flex-start; }
+        .brand h1 { font-size: 16px; }
+      }
+      @media (max-width: 640px) {
+        .user span { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7h10M7 2v10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>面向领域大模型的敏感数据保护平台</h1>
+          <p>系统选择</p>
+        </div>
+      </div>
+      <div class="user">
+        <span id="userName">管理员</span>
+        <div class="avatar" id="userAvatar" aria-hidden="true">管</div>
+        <button class="logout" id="logoutBtn" type="button">退出</button>
+      </div>
+    </header>
+    <main class="page">
+      <div class="intro">
+        <h2>选择系统</h2>
+        <p>两个系统共用演示账号。训练与评估均使用模拟数据。</p>
+      </div>
+      <div class="choices">
+        <a class="card" href="secfed.html">
+          <span class="tag">已接入</span>
+          <h3>安全高效的联邦微调系统 SecFedPEFT</h3>
+          <p>本地完成 LoRA 微调，数据留在本地，只上传适配器。支持模块堆叠、零填充和按轮次聚合。</p>
+          <div class="enter">进入</div>
+        </a>
+        <a class="card" href="placeholder.html">
+          <span class="tag">已接入</span>
+          <h3>敏感信息隐藏的攻防对抗软件 SenDef</h3>
+          <p>在本地筛选并掩码敏感字段，演示多模态验证、语义对齐训练和模型评估。</p>
+          <div class="enter">进入</div>
+        </a>
+      </div>
+    </main>
+    <script>
+      var session = FedAuth.get();
+      if (session) {
+        document.getElementById("userName").textContent = session.name;
+        document.getElementById("userAvatar").textContent = session.name.slice(0, 1);
+      }
+      document.getElementById("logoutBtn").addEventListener("click", function () {
+        FedAuth.logout();
+      });
+    </script>
+  </body>
+</html>

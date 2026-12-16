@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>安全高效的联邦微调系统 SecFedPEFT</title>
+    <script src="auth.js"></script>
+    <script>FedAuth.require();</script>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <div>
+          <h1 class="title">安全高效的联邦微调系统 SecFedPEFT</h1>
+          <p class="subtitle">
+            模拟训练 · 选择模型、数据集、客户端数量、数据划分和微调方式。
+          </p>
+        </div>
+        <div class="header-actions">
+          <a class="badge" href="systems.html" title="返回系统选择">系统选择</a>
+          <a class="badge" href="secfed.html" title="返回平台入口">平台入口</a>
+          <a class="badge" href="admin.html" title="打开服务端管理后台">管理后台 ↗</a>
+          <button class="badge" id="logoutBtn" type="button">退出</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="card" aria-label="配置面板">
+          <div class="card-hd">
+            <h2 class="card-title">配置</h2>
+            <span class="pill"><b id="stateBadge">未生成</b></span>
+          </div>
+          <div class="card-bd">
+            <div class="field">
+              <label for="model">模型选择</label>
+              <select id="model">
+                <option value="meta-llama/Llama-2-7b-hf">meta-llama/Llama-2-7b-hf</option>
+                <option value="google/gemma-2b">google/gemma-2b</option>
+                <option value="gpt2">gpt2</option>
+                <option value="custom">自定义（手动输入）</option>
+              </select>
+              <input
+                id="modelCustom"
+                type="text"
+                placeholder="例如：/path/to/your/local-model"
+                style="display: none"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label for="dataset">数据集选择</label>
+              <select id="dataset">
+                <option value="./data">./data（Alpaca数据）</option>
+                <option value="./data_wiz">./data_wiz（Wizard 数据）</option>
+                <option value="./data_mix">./data_mix（混合数据）</option>
+                <option value="custom">自定义（手动输入）</option>
+              </select>
+              <input
+                id="datasetCustom"
+                type="text"
+                placeholder="例如：D:\\datasets\\my_dataset"
+                style="display: none"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label>微调方式选择</label>
+              <div class="radio-row" role="radiogroup" aria-label="微调方式">
+                <label class="radio" for="ftStacking">
+                  <input id="ftStacking" type="radio" name="finetuneMode" value="stacking" checked />
+                  <div>
+                    <strong>模块堆叠（Stacking）</strong>
+                    <small>将各客户端 LoRA 以堆叠/组合方式聚合，排除直接平均引入的噪声。</small>
+                  </div>
+                </label>
+                <label class="radio" for="ftZeroPadding">
+                  <input id="ftZeroPadding" type="radio" name="finetuneMode" value="zero_padding" />
+                  <div>
+                    <strong>零填充（Zero Padding）</strong>
+                    <small>对不同 rank 的 LoRA 做对齐（padding），方便统一聚合与加载。</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="clientCount">客户端数量</label>
+                <select id="clientCount">
+                  <option value="2">2</option>
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                  <option value="custom">自定义（手动输入）</option>
+                </select>
+                <input
+                  id="clientCountCustom"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="例如：8"
+                  style="display: none"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="partition">数据划分方式</label>
+                <select id="partition">
+                  <option value="iid">IID 均匀划分</option>
+                  <option value="dirichlet">Non-IID（狄利克雷）</option>
+                  <option value="label">按标签划分</option>
+                  <option value="quantity">按样本量划分</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="rounds">微调轮数（通信轮数）</label>
+                <input
+                  id="rounds"
+                  type="text"
+                  inputmode="numeric"
+                  value="3"
+                  placeholder="例如：3"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="localEpochs">本地更新 Epoch 数</label>
+                <input
+                  id="localEpochs"
+                  type="text"
+                  inputmode="numeric"
+                  value="1"
+                  placeholder="例如：1"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="primary" id="btnGenerate" type="button">开始训练</button>
+              <button id="btnReset" type="button">重置</button>
+            </div>
+
+          </div>
+        </section>
+
+        <section class="card" aria-label="输出面板">
+          <div class="card-hd">
+            <h2 class="card-title">输出</h2>
+            <span class="pill"><b id="outputState">未生成</b></span>
+          </div>
+          <div class="output-empty" id="outputEmpty">完成配置后点击「开始训练」。</div>
+          <div id="outputBody" hidden>
+            <div class="output-block">
+              <h3>配置信息</h3>
+              <dl class="config-list" id="configList"></dl>
+            </div>
+            <div class="output-block">
+              <h3>训练结果</h3>
+              <div class="progress-meta">
+                <span>训练进度</span>
+                <b id="progressText">—</b>
+              </div>
+              <div class="track" aria-hidden="true"><div id="progressBar"></div></div>
+              <div class="progress-meta">
+                <span>最新准确率</span>
+                <b id="latestAcc">—</b>
+              </div>
+              <div class="chart-box" id="accChart" aria-label="准确率曲线"></div>
+              <table class="round-table">
+                <thead>
+                  <tr>
+                    <th>轮次</th>
+                    <th>参与客户端</th>
+                    <th>准确率</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="roundBody"></tbody>
+              </table>
+            </div>
+            <div class="output-actions">
+              <button id="btnExport" type="button" disabled>导出报告</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const PARTITION_LABEL = {
+        iid: "IID 均匀划分",
+        dirichlet: "Non-IID（狄利克雷）",
+        label: "按标签划分",
+        quantity: "按样本量划分",
+      };
+
+      const els = {
+        model: document.getElementById("model"),
+        modelCustom: document.getElementById("modelCustom"),
+        dataset: document.getElementById("dataset"),
+        datasetCustom: document.getElementById("datasetCustom"),
+        clientCount: document.getElementById("clientCount"),
+        clientCountCustom: document.getElementById("clientCountCustom"),
+        partition: document.getElementById("partition"),
+        rounds: document.getElementById("rounds"),
+        localEpochs: document.getElementById("localEpochs"),
+        btnGenerate: document.getElementById("btnGenerate"),
+        btnReset: document.getElementById("btnReset"),
+        btnExport: document.getElementById("btnExport"),
+        outputEmpty: document.getElementById("outputEmpty"),
+        outputBody: document.getElementById("outputBody"),
+        outputState: document.getElementById("outputState"),
+        configList: document.getElementById("configList"),
+        progressText: document.getElementById("progressText"),
+        progressBar: document.getElementById("progressBar"),
+        latestAcc: document.getElementById("latestAcc"),
+        accChart: document.getElementById("accChart"),
+        roundBody: document.getElementById("roundBody"),
+        stateBadge: document.getElementById("stateBadge"),
+      };
+
+      let lastResult = null;
+      let runToken = 0;
+
+      function sleep(ms) {
+        return new Promise((resolve) => window.setTimeout(resolve, ms));
+      }
+
+      function toPositiveInt(text, fallback) {
+        const n = Number.parseInt(String(text || "").trim(), 10);
+        return Number.isFinite(n) && n > 0 ? n : fallback;
+      }
+
+      function nowText() {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function randomId(prefix) {
+        return `${prefix}_${Math.random().toString(16).slice(2, 10)}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function pct(n) {
+        return (n * 100).toFixed(2) + "%";
+      }
+
+      function setStateBadge(text) {
+        els.stateBadge.textContent = text;
+        els.outputState.textContent = text;
+      }
+
+      function selectedFineTuneMode() {
+        return document.querySelector('input[name="finetuneMode"]:checked')?.value || "stacking";
+      }
+
+      function effectiveSelectValue(selectEl, customEl) {
+        if (selectEl.value !== "custom") return selectEl.value;
+        const v = (customEl.value || "").trim();
+        return v.length ? v : "(未填写自定义值)";
+      }
+
+      function clientCountValue() {
+        if (els.clientCount.value === "custom") return toPositiveInt(els.clientCountCustom.value, 10);
+        return toPositiveInt(els.clientCount.value, 10);
+      }
+
+      function updateCustomVisibility() {
+        els.modelCustom.style.display = els.model.value === "custom" ? "block" : "none";
+        els.datasetCustom.style.display = els.dataset.value === "custom" ? "block" : "none";
+        els.clientCountCustom.style.display = els.clientCount.value === "custom" ? "block" : "none";
+      }
+
+      function hashSeed(text) {
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function accSeries(mode, partition, clients, rounds) {
+        const rand = mulberry32(hashSeed(`${mode}|${partition}|${clients}|${rounds}`));
+        const floor = mode === "stacking" ? 0.41 : 0.23;
+        const ceiling = mode === "stacking" ? 0.64 : 0.43;
+        const jitter = { iid: 0.014, dirichlet: 0.026, label: 0.032, quantity: 0.02 }[partition] ?? 0.018;
+        const dipAt = rounds >= 3 ? 1 + Math.floor(rand() * Math.max(1, rounds - 2)) : -1;
+        const list = [];
+        let prev = floor + (rand() - 0.5) * jitter;
+        for (let i = 0; i < rounds; i++) {
+          const remain = Math.max(0.01, ceiling - prev);
+          const gain = remain * (0.22 + rand() * 0.34);
+          const noise = (rand() - 0.45) * jitter;
+          let value = prev + gain + noise;
+          if (i === dipAt) value = prev - jitter * (1.4 + rand() * 2.2);
+          else if (i > 0 && rand() < (partition === "iid" ? 0.22 : 0.4)) value = prev - jitter * (0.35 + rand() * 0.9);
+          value = Math.max(0.08, Math.min(0.9, value));
+          list.push(Number(value.toFixed(4)));
+          prev = value;
+        }
+        return list;
+      }
+
+      function chartSvg(vals, light) {
+        const W = 520, H = 168, pad = { t: 14, r: 12, b: 28, l: 46 };
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const min = Math.min(...vals) * 0.96, max = Math.max(...vals) * 1.03;
+        const range = max - min || 1;
+        const label = light ? "#71717a" : "rgba(255,255,255,0.45)";
+        const gridStroke = light ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)";
+        const pts = vals.map((v, i) => {
+          const x = pad.l + (vals.length === 1 ? iw / 2 : (i / (vals.length - 1)) * iw);
+          const y = pad.t + ih - ((v - min) / range) * ih;
+          return [x, y, v];
+        });
+        const line = pts.map((p) => `${p[0]},${p[1]}`).join(" ");
+        const area = `${pad.l},${pad.t + ih} ${line} ${pts[pts.length - 1][0]},${pad.t + ih}`;
+        const grid = [0, 0.5, 1].map((t) => {
+          const y = pad.t + ih * (1 - t);
+          const val = (min + range * t).toFixed(3);
+          return `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="${gridStroke}"/>
+            <text x="${pad.l - 6}" y="${y + 3}" text-anchor="end" fill="${label}" font-size="10">${val}</text>`;
+        }).join("");
+        const dots = pts.map((p, i) =>
+          `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#2ee9a6" stroke="${light ? "#ffffff" : "#0b1020"}" stroke-width="1.5"/>
+           <text x="${p[0]}" y="${H - 8}" text-anchor="middle" fill="${label}" font-size="10">R${i + 1}</text>`
+        ).join("");
+        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="准确率曲线">
+          ${grid}
+          <polygon points="${area}" fill="rgba(124,92,255,0.18)"/>
+          <polyline points="${line}" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${dots}
+        </svg>`;
+      }
+
+      function buildResult() {
+        const mode = selectedFineTuneMode();
+        const stacking = mode === "stacking";
+        const clients = clientCountValue();
+        const partition = els.partition.value;
+        const rounds = toPositiveInt(els.rounds.value, 3);
+        const epochs = toPositiveInt(els.localEpochs.value, 1);
+        const acc = accSeries(mode, partition, clients, rounds);
+        const jobId = randomId("job");
+        const config = [
+          ["任务 ID", jobId],
+          ["模型", effectiveSelectValue(els.model, els.modelCustom)],
+          ["数据集", effectiveSelectValue(els.dataset, els.datasetCustom)],
+          ["微调方式", stacking ? "模块堆叠" : "零填充"],
+          ["客户端数量", String(clients)],
+          ["数据划分", PARTITION_LABEL[partition] || partition],
+          ["通信轮数", String(rounds)],
+          ["本地 Epoch", String(epochs)],
+          ["生成时间", nowText()],
+        ];
+        const roundRows = acc.map((value, i) => ({
+          round: i + 1,
+          clients,
+          acc: value,
+          status: "已完成",
+        }));
+        return { jobId, config, rounds: roundRows, latest: acc[acc.length - 1], total: rounds };
+      }
+
+      function renderConfig(result) {
+        els.configList.innerHTML = result.config
+          .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
+          .join("");
+        els.roundBody.innerHTML = "";
+        els.accChart.innerHTML = "";
+        els.progressText.textContent = `0 / ${result.total} 轮`;
+        els.progressBar.style.width = "0%";
+        els.latestAcc.textContent = "—";
+        els.outputEmpty.hidden = true;
+        els.outputBody.hidden = false;
+        els.btnExport.disabled = true;
+      }
+
+      function renderRoundRow(row, status) {
+        const existing = document.getElementById(`round-${row.round}`);
+        const html = `<td>第 ${row.round} 轮</td><td>${row.clients}</td><td>${status === "已完成" ? pct(row.acc) : "—"}</td><td>${status}</td>`;
+        if (existing) {
+          existing.innerHTML = html;
+          return;
+        }
+        const tr = document.createElement("tr");
+        tr.id = `round-${row.round}`;
+        tr.innerHTML = html;
+        els.roundBody.appendChild(tr);
+      }
+
+      async function generate() {
+        const token = ++runToken;
+        updateCustomVisibility();
+        const result = buildResult();
+        lastResult = null;
+        els.btnGenerate.disabled = true;
+        els.btnGenerate.textContent = "训练中…";
+        renderConfig(result);
+        setStateBadge("训练中");
+
+        const finished = [];
+        for (const row of result.rounds) {
+          if (token !== runToken) return;
+          renderRoundRow(row, "进行中");
+          els.progressText.textContent = `第 ${row.round} 轮训练中 · ${finished.length} / ${result.total} 轮`;
+          await sleep(2200);
+          if (token !== runToken) return;
+          finished.push(row);
+          renderRoundRow(row, "已完成");
+          els.progressBar.style.width = `${(finished.length / result.total) * 100}%`;
+          els.progressText.textContent = `${finished.length} / ${result.total} 轮`;
+          els.latestAcc.textContent = pct(row.acc);
+          els.accChart.innerHTML = chartSvg(finished.map((item) => item.acc));
+          await sleep(700);
+        }
+
+        if (token !== runToken) return;
+        lastResult = result;
+        els.btnExport.disabled = false;
+        els.btnGenerate.disabled = false;
+        els.btnGenerate.textContent = "开始训练";
+        setStateBadge("已完成");
+      }
+
+      function exportReport() {
+        if (!lastResult) return;
+        const r = lastResult;
+        const configRows = r.config.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join("");
+        const roundRows = r.rounds
+          .map((row) => `<tr><td>第 ${row.round} 轮</td><td>${row.clients}</td><td>${pct(row.acc)}</td><td>${row.status}</td></tr>`)
+          .join("");
+        const html = `<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>${escapeHtml(r.jobId)} 训练报告</title>
+<style>
+  body{font-family:Segoe UI,sans-serif;margin:32px;color:#18181b;background:#fff}
+  h1{font-size:22px;margin:0 0 6px} h2{font-size:16px;margin:28px 0 10px}
+  p{color:#52525b;font-size:13px} table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border-bottom:1px solid #e4e4e7;text-align:left;padding:8px 6px} th{color:#52525b;font-weight:600;width:140px}
+</style></head><body>
+<h1>安全高效的联邦微调系统 SecFedPEFT · 模拟训练报告</h1>
+<p>任务 ${escapeHtml(r.jobId)} · 进度 ${r.total}/${r.total} 轮 · 最新准确率 ${pct(r.latest)}</p>
+<h2>配置信息</h2>
+<table>${configRows}</table>
+<h2>训练结果</h2>
+${chartSvg(r.rounds.map((row) => row.acc), true)}
+<table><thead><tr><th>轮次</th><th>参与客户端</th><th>准确率</th><th>状态</th></tr></thead><tbody>${roundRows}</tbody></table>
+</body></html>`;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${r.jobId}_训练报告.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        setStateBadge("已导出");
+        window.setTimeout(() => setStateBadge(lastResult ? "已完成" : "未生成"), 900);
+      }
+
+      function clearOutput() {
+        runToken += 1;
+        lastResult = null;
+        els.outputBody.hidden = true;
+        els.outputEmpty.hidden = false;
+        els.configList.innerHTML = "";
+        els.roundBody.innerHTML = "";
+        els.accChart.innerHTML = "";
+        els.progressText.textContent = "—";
+        els.latestAcc.textContent = "—";
+        els.progressBar.style.width = "0%";
+        els.btnExport.disabled = true;
+        els.btnGenerate.disabled = false;
+        els.btnGenerate.textContent = "开始训练";
+      }
+
+      function reset() {
+        els.model.value = "meta-llama/Llama-2-7b-hf";
+        els.modelCustom.value = "";
+        els.dataset.value = "./data";
+        els.datasetCustom.value = "";
+        els.clientCount.value = "10";
+        els.clientCountCustom.value = "";
+        els.partition.value = "iid";
+        els.rounds.value = "3";
+        els.localEpochs.value = "1";
+        document.getElementById("ftStacking").checked = true;
+        updateCustomVisibility();
+        clearOutput();
+        setStateBadge("未生成");
+      }
+
+      els.model.addEventListener("change", updateCustomVisibility);
+      els.dataset.addEventListener("change", updateCustomVisibility);
+      els.clientCount.addEventListener("change", updateCustomVisibility);
+      els.btnGenerate.addEventListener("click", generate);
+      els.btnReset.addEventListener("click", reset);
+      els.btnExport.addEventListener("click", exportReport);
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") reset();
+        if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") generate();
+      });
+
+      updateCustomVisibility();
+      clearOutput();
+      document.getElementById("logoutBtn").addEventListener("click", function () {
+        FedAuth.logout();
+      });
+    </script>
+  </body>
+</html>

@@ -9,7 +9,6 @@ const badge=(s,cls='')=>`<span class="badge ${cls}">${s}</span>`;
 const titles=['系统首页','敏感信息掩码安全训练','多模态越狱攻击','语义对齐安全防御','日志查看','用户管理'];
 const symbols=['layout-dashboard','layers','scan-line','shield-check','scroll-text','users'];
 const hints=['','识别敏感字段并进行掩码处理，使用脱敏数据集模拟安全训练。','通过预设案例演示多模态安全策略匹配与兼容性验证。','配置协同训练框架，模拟评估模型性能与敏感信息隐藏效果。'];
-const palette=['cyan','cyan','purple','green','blue'];
 const stages=[[],['敏感数据筛选与过滤','敏感信息掩码处理','掩码数据集训练'],['多模态数据导入','安全策略匹配','样本生成演示','兼容性验证'],['样本数据导入','训练框架构建','监督微调与评估']];
 const stamp=()=>new Date().toLocaleString('sv-SE',{hour12:false});
 // Static examples are independent of the current session.
@@ -19,14 +18,20 @@ const seedTasks=[
   ['语义对齐模型微调',3,'已完成','2026-04-20 17:32:08','10 轮 · 模拟验证集准确率 94.3%'],
   ['问答数据掩码处理',1,'已完成','2026-04-20 16:04:52','800 条样本 · 示例记录']
 ];
-let tasks=seedTasks.slice(), users=[{name:'admin',role:'管理员',password:'demo123'},{name:'viewer',role:'访客',password:'demo123'}];
-let page=0, step=0, user=users[0], speed=1, job=null, timer, toastTimer;
+const user=FedAuth.get();
+const users=[{name:'admin',role:'管理员'},...FedAuth.guests().map(name=>({name,role:'访客'}))];
+const routes=['dashboard','mask','multimodal','defense','logs','users','clients','jobs','evaluation','models','datasets','settings'];
+const defaults={speed:1,batch:32,epochs:10,lr:'2e-5',model:'Llama-2-7B'};
+const config={...defaults,...JSON.parse(localStorage.getItem('sendef.settings')||'{}')};
+const tasks=JSON.parse(sessionStorage.getItem('sendef.timeline')||'null')||seedTasks.slice();
+const steps=[0,0,0,0];
+let page=1,step=0,speed=config.speed,job=null,timer,toastTimer;
 let data=DataKit.sample, source='train_demo.json', selected=DataKit.detect(data), masked=null, rule='', mode='字符替换';
 let samples=[['文本','示例客服工单'],['图像','示例票据图片']], policy='隐私保护示例策略', generated=0, report=null;
 let training=[null,null,null,null], sets=[['clean_demo.json',1200],['review_demo.json',240]];
-let opts={framework:'PyTorch',batch:32,lr:'2e-5',epochs:10,level:'中',count:100,media:'图文',layer:'最后 4 层',loss:'交叉熵',balance:60,rounds:10};
-let script='内置演示脚本', query='', logFilter='全部模块';
-const brand=`<div class="brand"><img src="assets/logo.svg" alt="">SenDef</div>`;
+const opts={framework:'PyTorch',...config,level:'中',count:100,media:'图文',layer:'最后 4 层',loss:'交叉熵',balance:60,rounds:config.epochs};
+let script='内置演示脚本', customModel='';
+const manualModel='自定义（手动输入）';
 function notify(msg){
   $('#toast').textContent=msg; $('#toast').classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);
@@ -35,97 +40,58 @@ function popup(title,body){
   dialog.innerHTML=`<div class="row between"><h2>${title}</h2>${tools('close','关闭','x')}</div>${body}`;
   if(!dialog.open) dialog.showModal();
 }
-function shell(){
-  $('header').innerHTML=`${tools('menu','展开导航','menu')}${brand}<b class="platform">敏感信息隐藏的攻防对抗软件</b>${badge('演示环境','demo')}
-    <div class="spacer"></div><span class="clock">${icon('clock-3',16)}<time></time></span>${tools('settings','系统设置','settings')}
-    <button class="profile" data-act="profile"><i>${icon('user-round',18)}</i>${esc(user.name)}${icon('chevron-down',15)}</button>`;
-  $('aside').innerHTML=`<nav>${titles.map((t,i)=>`${['系统导航','核心功能','','','系统管理',''][i]?`<small>${['系统导航','核心功能','','','系统管理',''][i]}</small>`:''}
-    <button data-act="go:${i}">${icon(symbols[i],18)}${t}</button>`).join('')}</nav>
-    <div class="resources"><h4>${icon('activity',16)}资源监控<small>模拟</small></h4>
-    ${[['GPU 显存','49.6 / 80 GB',62],['内存','15.2 / 32 GB',47.5],['CPU 占用','34%',34]].map(([k,v,p])=>`<div class="row between">${k}<span>${v}</span></div><progress max="100" value="${p}"></progress>`).join('')}</div>`;
-  tick(); statusBar();
-}
-function tick(){if($('time')) $('time').textContent=stamp()}
-setInterval(tick,1000);
-function statusBar(){
-  $('footer').innerHTML=`<span><i class="dot"></i>系统运行正常</span><span class="footer-job">${job?esc(job.task[0])+' '+job.percent+'%':'当前无运行任务'}</span><div class="spacer"></div><button data-act="go:4">${icon('scroll-text',14)}运行日志</button><span>SenDef v1.0.0</span>`;
-}
 function go(p,s=0){
-  dialog.close(); document.body.classList.remove('open');
-  page=p; step=s; window.scrollTo(0,0); render();
+  if(p>=1&&p<=3) steps[p]=s;
+  if(location.hash!=='#'+routes[p]) location.hash=routes[p];
+  else route();
+}
+function route(){
+  dialog.close();
+  $('#sidebar').classList.remove('open');
+  const target=routes.indexOf(location.hash.slice(1));
+  page=target<0?0:target;
+  if(job && page>0 && page<4 && page!==job.task[1]){
+    page=job.task[1];
+    history.replaceState(null,'','#'+routes[page]);
+    notify('请先停止或完成当前演示任务');
+  }
+  step=steps[page]||0;
+  window.scrollTo(0,0);
+  render();
 }
 function render(){
-  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===page));
-  main.innerHTML=page===0?home():page===4?logs():page===5?accounts():workspace();
-  if(job) main.querySelectorAll('select,input,button:not([data-act=stop])').forEach(el=>el.disabled=true);
-  statusBar();
-}
-function spark(values,i){
-  const pts=values.map((y,k)=>[k*8,42-y]);
-  let d='M'+pts[0];
-  for(let k=1;k<pts.length;k++) d+=` C${pts[k][0]-4},${pts[k-1][1]} ${pts[k][0]-4},${pts[k][1]} ${pts[k]}`;
-  return `<svg class="spark" viewBox="0 0 104 46" preserveAspectRatio="none"><defs><linearGradient id="s${i}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".4"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path fill="url(#s${i})" d="${d}V46H0Z"/><path d="${d}" stroke-width="2" fill="none" stroke="currentColor"/></svg>`;
-}
-function art(n){
-  const shape=['',
-    [2,-12,-26].map((y,i)=>`<g transform="translate(0 ${y})"><path d="M-35 0v7L0 25 35 7V0" fill="url(#b1)" stroke="currentColor"/><path d="M0 -18 35 0 0 18 -35 0Z" fill="url(#a1)" stroke="#83f8ff"/><path d="M0 18v7" stroke="currentColor"/></g>`).join(''),
-    `<path d="M0 -42 34 -23V16L0 35 -34 16V-23Z" fill="url(#b2)" stroke="currentColor"/><path d="M0 -42 34 -23 0 -4 -34 -23Z" fill="url(#a2)" stroke="#d0c0ff"/><path d="M0 -4V35L-34 16V-23Z" fill="url(#a2)" opacity=".5"/><path d="M0 -5V35M0 -5 34 -23M0 -5 -34 -23M-17 -13V6L0 16 17 6V-13M-17 -13 0 -23 17 -13" stroke="#dfd3ff" fill="none"/>${[[0,-42],[34,-23],[0,-5],[-34,-23],[0,35],[34,16],[-34,16]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#f6ebff"/>`).join('')}`,
-    `<g transform="skewY(-9)"><path d="M0 -42Q17 -30 32 -30V-7Q32 18 0 35Q-32 18 -32 -7V-30Q-17 -30 0 -42Z" fill="url(#b3)" stroke="currentColor" stroke-width="3"/><path d="M0 -36Q12 -27 27 -26V-7Q26 15 0 29Q-26 15 -27 -7V-26Q-12 -27 0 -36Z" fill="url(#a3)" stroke="#a6ffeb"/><g stroke="white" stroke-width="3" fill="none"><rect x="-11" y="-8" width="22" height="18" rx="3"/><path d="M-7 -9v-4a7 7 0 0 1 14 0v4M0 -2v6"/></g></g>`][n];
-  return `<svg class="art" viewBox="-70 -60 140 120"><defs><linearGradient id="a${n}" x2=".65" y2="1"><stop stop-color="white"/><stop offset=".4" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".28"/></linearGradient><linearGradient id="b${n}"><stop stop-color="currentColor"/><stop offset=".52" stop-color="#153560"/><stop offset="1" stop-color="currentColor" stop-opacity=".45"/></linearGradient></defs>
-  <g stroke="currentColor" fill="none"><path opacity=".25" d="M-60 14L0 -16 60 14 0 44Z M-47 30V-20L0 -48 47 -20V30" stroke-dasharray="3 5"/><path opacity=".4" d="M-49 21 0 -4 49 21 0 47Z"/></g><circle cx="-49" cy="21" r="2" fill="currentColor"/><circle cx="49" cy="-19" r="2" fill="currentColor"/>${shape}</svg>`;
-}
-function home(){
-  const metrics=[
-    ['database','已处理数据量','1,284','万条','cyan',[8,12,9,14,20,15,18,25,22,25,33,29,33,39]],
-    ['shield-check','敏感信息隐藏率','98.7','%','green',[8,13,18,13,19,17,25,29,24,28,33,30,35,38]],
-    ['boxes','对抗样本总量','56.2','万条','purple',[6,11,9,18,13,16,24,20,26,24,33,29,32,39]],
-    ['target','防御成功率','94.3','%','blue',[8,13,11,16,24,18,22,20,29,26,32,30,37,36]]
-  ];
-  return `<section class="hero">
-    <h1>敏感信息隐藏的攻防对抗软件</h1>
-    <p>面向大模型的敏感信息保护、对抗样本验证与安全训练平台</p>
-    ${btn('guide','使用指南','book-open','guide')}
-  </section>
-  <div class="metrics" aria-label="静态模拟指标">${metrics.map(([ic,label,val,unit,c,line],i)=>`<section class="metric ${c}"><h4><i>${icon(ic,18)}</i>${label}</h4><div class="number">${val}<small>${unit}</small></div>${spark(line,i)}</section>`).join('')}</div>
-  <h2 class="strip">核心功能</h2>
-  <div class="modules">${[1,2,3].map(n=>`<button class="module ${palette[n]}" data-act="go:${n}">${art(n)}<strong>${titles[n]}</strong><p>${['','敏感字段识别、数据掩码与安全训练','多模态样本分析与安全策略验证','协同训练与模型防御效果评估'][n]}</p><span>进入模块 ${icon('arrow-right',16)}</span></button>`).join('')}</div>
-  <section class="recent"><div class="row between"><h2 class="strip">最近任务</h2>${btn('go:4','查看全部 '+icon('chevron-right',15),'','link')}</div>${taskTable(tasks.slice(0,4))}</section>`;
+  const client=page>=1&&page<=3;
+  $('#adminStyle').disabled=client;
+  $('#clientStyle').disabled=!client;
+  $('#console').hidden=client;
+  $('#client').hidden=!client;
+  document.title='SenDef · '+(client?titles[page]:meta[page][0]);
+  if(!client){main.innerHTML='';return renderConsole();}
+  $('#consoleBody').innerHTML='';
+  main.innerHTML=workspace();
+  if(job) main.querySelectorAll('select,input,button:not([data-act=stop],[data-act=pause])').forEach(el=>el.disabled=true);
 }
 function table(head,rows){
   return `<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">没有匹配记录</td></tr>`}</tbody></table></div>`;
 }
-function taskTable(list){
-  return table(['任务名称','所属模块','任务状态','创建时间','操作'],list.map(t=>[
-    `<span class="task ${palette[t[1]]}">${icon(symbols[t[1]],16)}${esc(t[0])}</span>`,titles[t[1]],badge('● '+t[2],t[2]==='已完成'?'ok':''),t[3],btn('task:'+tasks.indexOf(t),'查看详情','','link')]));
-}
-function filtered(){return tasks.filter(t=>(logFilter==='全部模块'||titles[t[1]]===logFilter)&&t[0].includes(query))}
-function logs(){
-  return `<div class="row between"><h1>日志查看</h1>${btn('exportLogs','导出日志','download')}</div>
-  <section class="panel"><div class="row controls"><input id="q" value="${esc(query)}" placeholder="搜索任务名称"><select id="filter">${options(['全部模块',...titles.slice(1,4)],logFilter)}</select>${btn('search','查询','search','primary')}</div>${taskTable(filtered())}</section>`;
-}
-function accounts(){
-  return `<div class="row between"><h1>用户管理</h1>${btn('add','新增用户','plus','primary',user.role!=='管理员')}</div><p>本次演示中的账号仅在当前页面内有效。管理员可新增和移除访客。</p>
-  <section class="panel">${table(['用户名','角色','状态','操作'],users.map((u,i)=>[esc(u.name),u.role,badge(u===user?'当前用户':'可用','ok'),btn('remove:'+i,'移除','trash-2','',!i||user.role!=='管理员')]))}</section>`;
-}
-
-
 function options(list,v){return list.map(s=>`<option ${String(s)===String(v)?'selected':''}>${esc(s)}</option>`).join('')}
 function field(k,label,values,min=1,max=100){
   return `<label>${label}${values?`<select data-key="${k}">${options(values,opts[k])}</select>`:`<input data-key="${k}" type="number" min="${min}" max="${max}" value="${opts[k]}">`}</label>`;
 }
-function panel(title,body){return `<section class="panel"><h3 class="strip">${title}</h3>${body}</section>`}
+function panel(title,body){
+  return `<section class="card panel"><div class="card-hd"><h3 class="card-title">${title}</h3></div><div class="card-bd">${body}</div></section>`;
+}
 function drop(k,label,file,accept='.txt,.csv,.json',multiple=false){
   return `<label class="drop" data-upload="${k}">${icon('cloud-upload',30)}<b>${label}</b><small>${accept.toUpperCase().replaceAll(',',' / ')} · 合计 ≤ 5 MB</small><input type="file" data-file="${k}" accept="${accept}" ${multiple?'multiple':''}></label><div class="file">${icon('file-text')}${esc(file)}</div>`;
 }
 const next=(text='下一步')=>btn('next',text+' '+icon('arrow-right',16),'','primary');
 function workspace(){
   const body=page===1?maskView():page===2?multiView():defenseView();
-  return `<div class="crumb">${btn('go:0','系统首页','','link')}/ ${titles[page]}</div>
-    <div class="row between"><h1>${titles[page]}</h1>${btn('guide','使用指南','book-open')}</div>
-    <p>${hints[page]}</p>
+  return `<nav class="tabs">${[1,2,3].map(n=>btn('go:'+n,titles[n]+(n===2?'演示':''),symbols[n],page===n?'selected':'')).join('')}</nav>
+    <div class="row between"><p>${hints[page]}</p>${btn('guide','使用指南','book-open','badge')}</div>
     <section class="steps">${stages[page].map((s,i)=>`<button data-act="stage:${i}" class="${i===step?'chosen':''}"><i>${i+1}</i>${s}</button>`).join('')}</section>
     ${body}
-    <div class="actions">${step?btn('prev','上一步','arrow-left'):btn('go:0','返回首页','arrow-left')}<div class="spacer"></div>${step<stages[page].length-1?next():''}</div>`;
+    <div class="actions">${step?btn('prev','上一步','arrow-left'):btn('go:0','管理控制台','layout-dashboard')}<div class="spacer"></div>${step<stages[page].length-1?next():btn('go:7','查看任务','arrow-right')}</div>`;
 }
 function maskView(){
   if(step===0) return `<div class="cols">${panel('数据集导入',drop('data','点击或拖放文件导入数据集',source)+'<p>当前共 '+data.length+' 条记录，'+Object.keys(data[0]).length+' 个字段。TXT 每行视为一条记录。</p>'+btn('example','恢复示例数据','rotate-ccw'))}
@@ -164,20 +130,19 @@ function framework(){
 function stat(label,value){return `<div><small>${label}</small><strong>${value}</strong></div>`}
 function progress(value){return `<progress max="100" value="${value}"></progress>`}
 function monitor(n,config){
-  return `<div class="cols train">${panel('训练参数配置',`<fieldset ${job?'disabled':''}>${config}${btn('train','开始训练','play','primary')}</fieldset><div id="stop">${job?btn('stop','停止演示','square'):''}</div>`)}
+  return `<div class="cols train">${panel('训练参数配置',`<fieldset ${job?'disabled':''}>${field('model','模型选择',[...models.map(r=>r[0]),manualModel])}
+    <label id="customBox" ${opts.model===manualModel?'':'hidden'}>演示模型名称<input type="text" id="customModel" maxlength="48" value="${esc(customModel)}" placeholder="填写示例名称，无需模型文件"></label>${config}<div class="actions">${btn('train','开始训练','play','primary')}${btn('reset','重置','rotate-ccw')}</div></fieldset><div id="stop">${job?pauseButton()+btn('stop','停止演示','square'):''}</div>`)}
     ${panel('训练监控 · 模拟数据',`<div id="live">${trainingView(n)}</div>`)}</div>`;
 }
 function trainingView(n){
   const run=training[n], history=run?.history||[], last=history.at(-1);
   const total=run?.total??(n===1?opts.epochs:opts.rounds);
-  const points=k=>history.map((r,i)=>[10+480*(i+1)/total,147-136*r[k]/100].join(',')).join(' ');
+
   return `<div class="row between">Epoch　${history.length} / ${total}${badge(run?.status||'等待训练')}</div>${progress(100*history.length/total)}
     <div class="stats">${stat('验证集准确率',last?last.acc+'%':'—')}${stat('敏感信息隐藏率',last?last.hide+'%':'—')}${stat('训练损失',last?.loss??'—')}${stat('每轮耗时',last?last.seconds+' s':'—')}</div>
-    <p><b class="cyan">● 准确率</b>　<b class="purple">● 隐藏率</b>　纵轴 0–100% · 横轴训练轮次</p>
-    <svg viewBox="0 0 500 160" class="chart">${[11,45,79,113,147].map(y=>`<path d="M10 ${y}h480" stroke="#243654"/>`).join('')}
-      ${['acc','hide'].map((k,i)=>`<polyline fill="none" stroke="${i?'#b38bff':'#13d7fc'}" stroke-width="3" points="10,147 ${points(k)}"/>`).join('')}</svg>
-    <pre>${history.slice(-3).map((r,i)=>`Epoch ${r.epoch}   Loss ${r.loss}   Accuracy ${r.acc}%`).join('\n')||'等待启动，训练曲线为预设模拟结果'}</pre>
-    ${run?.status==='已完成'?btn('exportTrain','导出模拟评估报告','download'):''}`;
+    ${history.length?curve(history):'<p>启动后显示每轮模拟指标和曲线。</p>'}
+    <div class="rounds">${roundTable(history)}</div>
+    ${run?.status==='已完成'?btn('html','导出报告','download','primary')+btn('exportTrain','导出 JSON','download'):''}`;
 }
 
 
@@ -188,7 +153,7 @@ function save(filename,value){
 }
 function record(title,n,detail,status='已完成'){
   const t=[title,n,status,stamp(),detail];
-  tasks.unshift(t);return t;
+  tasks.unshift(t);if(status==='已完成') persist();return t;
 }
 function checkForm(){
   for(const input of document.querySelectorAll('main input[type=number]')){
@@ -201,16 +166,20 @@ function checkForm(){
 function start(kind){
   if(job||!checkForm()) return;
   const n=page, train=kind==='train';
+  const chosenModel=opts.model===manualModel?customModel.trim():opts.model;
+  if(train&&!chosenModel) return notify('请填写演示模型名称');
   const total=train?(n===1?opts.epochs:opts.rounds):10;
   const title=train?(n===1?'掩码数据集训练':'语义对齐微调'):(kind==='generate'?'生成样本记录':'兼容性验证');
   const task=record(title+'（模拟）',n,'演示任务进行中','运行中');
-  job={kind,task,percent:0};
+  job={kind,task,percent:0,paused:false};
   if(train) training[n]={simulation:true,total,history:[],config:n===1?
-    {framework:opts.framework,batch:opts.batch,lr:opts.lr,records:masked.length}:
-    {layer:opts.layer,loss:opts.loss,balance:opts.balance,counts:sets.map(a=>a[1])},status:'运行中'};
+    {model:chosenModel,framework:opts.framework,batch:opts.batch,lr:opts.lr,records:masked.length}:
+    {model:chosenModel,layer:opts.layer,loss:opts.loss,balance:opts.balance,counts:sets.map(a=>a[1])},status:'运行中'};
+  if(train) task[5]=training[n];
   let i=0;
   render();
   timer=setInterval(()=>{
+    if(job.paused) return;
     i++; job.percent=Math.round(i/total*100);
     if(train){
       const x=i/total;
@@ -230,10 +199,10 @@ function start(kind){
         report={simulation:true,media:opts.media,total:list.length,pass,rate:(pass/list.length*100).toFixed(1)+'%',note:'模拟规则为每 10 条复核 1 条，通过率 = 通过数 / 验证数。',items:list.map((r,j)=>({...r,result:(j+1)%10?'模拟通过':'需复核'}))};
         task[4]=report.total+' 条 · 模拟通过率 '+report.rate;
       }
-      job=null; render();notify(title+'完成');
+      job=null; persist();render();notify(title+'完成');
     }else{
-      $('#live').innerHTML=train?trainingView(n):progress(job.percent);
-      statusBar();
+      if(page===n) $('#live').innerHTML=train?trainingView(n):progress(job.percent);
+      else if(page===0||page===7) renderConsole();
     }
   },(train?520:180)/speed);
 }
@@ -249,6 +218,7 @@ function example(rows,name){
 }
 async function upload(k,files){
   if(!files.length||job) return;
+  const uploadTarget=main.querySelector('[data-file="'+k+'"]');
   try{
     if(files.length>100||files.reduce((n,f)=>n+f.size,0)>5000000||files.some(f=>!f.size)) throw Error('请选择非空文件，最多 100 个，合计不超过 5 MB');
     const f=files[0];
@@ -264,7 +234,7 @@ async function upload(k,files){
       policy=f.name;generated=report=null;
     } else {
       const rows=DataKit.parse(f.name,new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()));
-      if(job||!user||!main.querySelector('[data-file="'+k+'"]')) return;
+      if(job||!user||!uploadTarget?.isConnected) return;
       if(k==='data') example(rows,f.name);
       else {
         if(rows.some(r=>Object.values(r).some(v=>!v.trim()))) throw Error('样本中存在空值，请补全后重试');
@@ -281,6 +251,11 @@ document.addEventListener('drop',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset;
+  if(el.id==='customModel'){
+    customModel=el.value;
+    training[1]=training[3]=null;
+    $('#live').innerHTML=trainingView(page);
+  }
   if(d.file){upload(d.file,[...el.files]);el.value='';}
   if(d.col!==undefined){
     const key=Object.keys(data[0])[+d.col];
@@ -289,64 +264,39 @@ document.addEventListener('change',e=>{
   }
   if(d.key&&!job&&el.checkValidity()&&el.value){
     opts[d.key]=el.type==='number'?+el.value:el.value;
+    if(d.key==='model') $('#customBox').hidden=opts.model!==manualModel;
     if(page===2){report=null;if(step===2) generated=null;}
+    else if(d.key==='model') training[1]=training[3]=null;
     else training[page]=null;
     if($('#framework')) $('#framework').innerHTML=framework();
     if($('#live')) $('#live').innerHTML=page===2?(step===2?generation():validation()):trainingView(page);
   }
 });
-function loginView(){
-  dialog.close();document.body.className='login';user=null;
-  example(DataKit.sample,'train_demo.json');samples=[['文本','示例客服工单'],['图像','示例票据图片']];
-  sets=[['clean_demo.json',1200],['review_demo.json',240]];generated=report=null;training.fill(null);
-  script='内置演示脚本';policy='隐私保护示例策略';tasks=seedTasks.slice();query='';logFilter='全部模块';
-  let remembered='';
-  try{remembered=localStorage.getItem('sendef-demo-user')||''}catch{}
-  main.innerHTML=`<div class="welcome">${brand}<h1>敏感信息隐藏的攻防对抗软件</h1><img src="assets/security.svg" alt=""></div>
-  <form class="panel" id="login"><h1>系统登录</h1><p>本地演示账号 admin / demo123</p><label>用户名<input id="username" required value="${esc(remembered||'admin')}"></label>
-  <label>密码<input required type="password" id="password" autocomplete="off" placeholder="请输入演示密码"></label>
-  <div class="row between"><label class="check"><input id="remember" type="checkbox" ${remembered?'checked':''}>记住用户名</label><button type="button" class="link" data-act="reset">重置演示密码</button></div>
-  <button class="primary">登录</button><p>SenDef v1.0.0 · 仅供演示</p></form>`;
-}
-document.addEventListener('submit',e=>{
-  e.preventDefault();
-  if(e.target.id!=='login') return;
-  const found=users.find(u=>u.name===$('#username').value.trim()&&u.password===$('#password').value);
-  if(!found) return notify('用户名或演示密码不正确');
-  user=found;
-  try{localStorage.setItem('sendef-demo-user',$('#remember').checked?user.name:'')}catch{}
-  document.body.className='';shell();go(0);
-});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const [act,arg]=b.dataset.act.split(':'), i=Number(arg);
-  if(job&&!['stop','close','guide'].includes(act)) return notify('演示任务运行中，请等待完成或停止任务');
+  if(job && ['next','prev','stage','reset','train','generate','verify'].includes(act)) return;
+  if(consoleAction(act,i)) return;
   switch(act){
-    case 'menu':document.body.classList.toggle('open');break;
-    case 'go':query='';logFilter='全部模块';go(i);break;
+    case 'go':go(i,steps[i]||0);break;
+    case 'import':go(1);break;
     case 'prev':go(page,step-1);break;
     case 'next':changeStage(step+1);break;
     case 'stage':changeStage(i);break;
     case 'close':dialog.close();break;
-    case 'guide':popup('使用指南',`<p>首页统计、趋势、资源占用与历史任务均为固定示例，新增任务可在日志中查看。请仅使用虚构数据。</p>${[1,2,3].map(n=>`<h3>${n}. ${titles[n]}</h3><p>${stages[n].join(' → ')}</p>`).join('')}<p>掩码在浏览器内处理，需复核选中字段。训练和验证为模拟过程，不执行脚本或模型调用。刷新或退出会清除导入数据与新增任务。</p>${btn('close','知道了','','primary')}`);break;
-    case 'settings':popup('系统设置',`<label>模拟任务播放速度<select id="speed">${options([0.5,1,2,4],speed)}</select></label><p>1 为标准速度。首页展示固定示例，系统时间取自本机。</p>${btn('saveSettings','保存设置','save','primary')}`);break;
-    case 'saveSettings':speed=+$('#speed').value;dialog.close();notify('设置已保存');break;
-    case 'profile':popup('当前用户',`<p>${esc(user.name)} · ${user.role}</p><p>退出后将清空本次导入和新增任务。演示管理员 admin，密码 demo123。</p>${btn('logout','退出登录','log-out')}`);break;
-    case 'logout':loginView();break;
-    case 'reset':$('#username').value='admin';$('#password').value='demo123';notify('已填入默认管理员演示账号和密码');break;
-    case 'add':popup('新增访客',`<label>用户名<input id="newUser" maxlength="24"></label><p>仅用于当前页面演示，统一密码 demo123。</p>${btn('addUser','确认添加','plus','primary')}`);break;
+    case 'guide':popup('使用指南',`<p>初始记录为固定示例，训练指标为模拟数据，新增任务可在日志中查看。请仅使用虚构数据。</p>${[1,2,3].map(n=>`<h3>${n}. ${titles[n]}</h3><p>${stages[n].join(' → ')}</p>`).join('')}<p>掩码在浏览器内处理，需复核选中字段。训练和验证为模拟过程，不执行脚本或模型调用。刷新会清除导入数据，退出会清除本标签页的任务。</p>${btn('close','知道了','','primary')}`);break;
+    case 'logout':FedAuth.logout();break;
+    case 'html':exportHtml(training[page]);break;
+    case 'reset':
+      Object.assign(opts,config,{rounds:config.epochs,framework:'PyTorch',layer:'最后 4 层',loss:'交叉熵',balance:60});
+      script='内置演示脚本';customModel='';training[1]=training[3]=null;render();break;
+    case 'add':popup('新增访客',`<label>用户名<input id="newUser" maxlength="24"></label><p>仅用于本机浏览器演示，统一密码 demo123。</p>${btn('addUser','确认添加','plus','primary')}`);break;
     case 'addUser':{
       const name=$('#newUser').value.trim();
       if(!name||users.some(u=>u.name===name)) return $('#newUser').setCustomValidity('请输入未使用的用户名'),$('#newUser').reportValidity();
-      users.push({name,role:'访客',password:'demo123'});dialog.close();render();break;
+      users.push({name,role:'访客'});saveGuests();dialog.close();render();break;
     }
-    case 'remove':if(i&&user.role==='管理员') users.splice(i,1);render();break;
-    case 'search':query=$('#q').value.trim();logFilter=$('#filter').value;render();break;
-    case 'exportLogs':save('sendef-logs',filtered().map(([task,n,status,time,detail])=>({task,module:titles[n],status,time,detail})));break;
-    case 'task':{
-      const [name,n,status,time,detail]=tasks[i];
-      popup('任务详情',`<h3>${esc(name)}</h3><p>${titles[n]} · ${status}<br>${time}</p><p>${esc(detail)}</p>${btn('go:'+n,'进入模块','arrow-right','primary')}`);break;
-    }
+    case 'remove':if(i&&user.role==='管理员') users.splice(i,1);saveGuests();render();break;
     case 'example':example(DataKit.sample,'train_demo.json');render();break;
     case 'detect':rule=$('#rule').value;selected=DataKit.detect(data,rule);masked=training[1]=null;render();break;
     case 'mode':mode=['字符替换','模糊化','部分隐藏'][i];masked=training[1]=null;render();break;
@@ -355,11 +305,10 @@ document.addEventListener('click',e=>{
     case 'edit':popup('编辑样本备注',`<label>文件名 / 备注<input id="note" maxlength="100" value="${esc(samples[i][1])}"></label>${btn('update:'+i,'保存','save','primary')}`);break;
     case 'update':samples[i][1]=$('#note').value.trim()||samples[i][1];dialog.close();render();break;
     case 'generate':case 'train':case 'verify':start(act);break;
-    case 'stop':clearInterval(timer);job.task[2]=training[page].status='已停止';job.task[4]='已停止于 '+job.percent+'%';job=null;render();break;
+
     case 'saveSamples':save('demo-samples',generated);break;
     case 'saveReport':save('demo-validation',report);break;
     case 'exportTrain':save('demo-training',training[page]);break;
     case 'transfer':case 'useGenerated':sets[1]=['模拟样本记录',generated.length];training[3]=null;go(3);break;
   }
 });
-shell();render();

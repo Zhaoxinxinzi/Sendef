@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>安全高效的联邦微调系统 SecFedPEFT</title>
+    <script src="auth.js"></script>
+    <script>FedAuth.require();</script>
+    <link rel="stylesheet" href="portal.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7h10M7 2v10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>安全高效的联邦微调系统 SecFedPEFT</h1>
+          <p>平台入口</p>
+        </div>
+      </div>
+      <div class="user">
+        <a class="logout" href="systems.html">系统选择</a>
+        <span id="userName">管理员</span>
+        <div class="avatar" id="userAvatar" aria-hidden="true">管</div>
+        <button class="logout" id="logoutBtn" type="button">退出</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="intro">
+        <div>
+          <h2>选择入口</h2>
+          <p>从这里进入客户端微调，或打开服务端的训练、节点与资源管理。</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <a class="card" href="ui_demo.html">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M3 12V4h7l3 3v5H3z"/><path d="M10 4v3h3"/></svg>
+          </div>
+          <h3>客户端微调</h3>
+          <p>选择模型、数据集和微调方式，完成本地训练并查看结果。</p>
+          <div class="enter">进入</div>
+        </a>
+
+        <a class="card" href="admin.html#dashboard">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+          </div>
+          <h3>管理控制台</h3>
+          <p>查看联邦训练全局状态、在线情况与最近任务进度。</p>
+          <div class="enter">进入</div>
+        </a>
+
+        <a class="card" href="admin.html#clients">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="9" rx="1.5"/><path d="M5 12V7.5M11 12V7.5"/></svg>
+          </div>
+          <h3>客户端节点</h3>
+          <p>查看各节点连接状态、LoRA 配置与最近上传时间。</p>
+          <div class="enter">进入</div>
+        </a>
+
+        <a class="card" href="admin.html#jobs">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h7M2.5 12h9"/></svg>
+          </div>
+          <h3>训练任务</h3>
+          <p>跟踪任务轮次、堆叠或零填充模式，以及完成情况。</p>
+          <div class="enter">进入</div>
+        </a>
+
+        <a class="card" href="admin.html#aggregation">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><circle cx="4" cy="8" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="12" cy="12" r="1.6"/><path d="M5.6 7.4 10.2 4.6M5.6 8.6l4.6 2.8"/></svg>
+          </div>
+          <h3>聚合记录</h3>
+          <p>按任务查看各通信轮的聚合策略、准确率与耗时。</p>
+          <div class="enter">进入</div>
+        </a>
+
+        <a class="card" href="admin.html#models">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M8 1.5 13.5 4.7v6.6L8 14.5 2.5 11.3V4.7L8 1.5z"/></svg>
+          </div>
+          <h3>模型库</h3>
+          <p>查看已登记的基座模型、参数规模与使用记录。</p>
+          <div class="enter">进入</div>
+        </a>
+
+        <a class="card" href="admin.html#datasets">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v3h-11zM2.5 8.5h11v4h-11z"/></svg>
+          </div>
+          <h3>数据集</h3>
+          <p>查看数据路径、样本规模以及分配到的客户端数量。</p>
+          <div class="enter">进入</div>
+        </a>
+
+        <a class="card" href="admin.html#logs">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h6.5M3 11.5h10"/></svg>
+          </div>
+          <h3>运行日志</h3>
+          <p>查看聚合、心跳与评估相关的服务端运行记录。</p>
+          <div class="enter">进入</div>
+        </a>
+      </div>
+    </main>
+    <script>
+      var session = FedAuth.get();
+      if (session) {
+        document.getElementById("userName").textContent = session.name;
+        document.getElementById("userAvatar").textContent = session.name.slice(0, 1);
+      }
+      document.getElementById("logoutBtn").addEventListener("click", function () {
+        FedAuth.logout();
+      });
+    </script>
+  </body>
+</html>
