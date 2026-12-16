@@ -5,4 +5,4 @@ test-results/
 *.log
 .env*
 
-/SenDef-platform.zip
+/SensHideDef-platform.zip

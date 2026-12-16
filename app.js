@@ -65,7 +65,7 @@ function render(){
   $('#clientStyle').disabled=!client;
   $('#console').hidden=client;
   $('#client').hidden=!client;
-  document.title='SenDef · '+(client?titles[page]:meta[page][0]);
+  document.title='SensHideDef · '+(client?titles[page]:meta[page][0]);
   if(!client){main.innerHTML='';return renderConsole();}
   $('#consoleBody').innerHTML='';
   main.innerHTML=workspace();
