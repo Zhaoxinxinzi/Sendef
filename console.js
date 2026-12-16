@@ -37,16 +37,16 @@ function roundTable(rows){
   return table(['轮次','准确率','隐藏率','损失','耗时'],rows.map(r=>[r.epoch,r.acc+'%',r.hide+'%',r.loss,r.seconds+' s']));
 }
 function exportHtml(run){
-  const doc=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>SensHideDef 模拟训练报告</title>
+  const doc=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>敏感信息隐藏的攻防对抗系统 模拟训练报告</title>
     <style>body{max-width:880px;margin:40px auto;padding:20px;font:15px/1.7 system-ui;color:#162139}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #ddd}th{background:#f2f2ff}pre{background:#f5f5fa;padding:16px;white-space:pre-wrap}</style>
-    <h1>SensHideDef 模拟训练报告</h1><p>仅用于流程演示。以下指标由预设公式或示例数据生成，未运行真实模型。</p>
+    <h1>敏感信息隐藏的攻防对抗系统 模拟训练报告</h1><p>仅用于流程演示。以下指标由预设公式或示例数据生成，未运行真实模型。</p>
     <h2>任务配置</h2><pre>${esc(JSON.stringify(run.config,null,2))}</pre>
     <p>${esc(run.status)} · ${run.history.length} / ${run.total} 轮</p>
     <style>.chart{display:block;max-width:610px;fill:#3e4555;font:12px system-ui}.legend{color:#805ada}.legend b{color:#007850}</style>
     <h2>逐轮结果</h2>${curve(run.history)}${roundTable(run.history)}</html>`;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'}));
-  a.download='SensHideDef-模拟训练报告.html'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  a.download='敏感信息隐藏的攻防对抗系统-模拟训练报告.html'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function pauseButton(){ return btn('pause',job.paused?'继续':'暂停',job.paused?'play':'pause'); }
 function matches(row,status){
@@ -154,7 +154,7 @@ function renderConsole(){
 function consoleAction(act,i){
   switch(act){
     case 'refresh':renderConsole();notify('已刷新');break;
-    case 'exportLogs':save('SensHideDef-logs',filtered().map(([task,n,status,time,detail])=>({task,module:titles[n],status,time,detail})));break;
+    case 'exportLogs':save('敏感信息隐藏的攻防对抗系统-运行日志',filtered().map(([task,n,status,time,detail])=>({task,module:titles[n],status,time,detail})));break;
     case 'report':exportHtml(runs()[evaluation][5]);break;
     case 'task':{
       const [name,n,status,time,detail,run]=tasks[i];

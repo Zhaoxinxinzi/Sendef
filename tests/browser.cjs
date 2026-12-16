@@ -13,7 +13,7 @@ const path=require('node:path'),os=require('node:os');
     const link=href=>click('a[href="'+href+'"]:visible');
     const shot=async name=>{
       await p.waitForTimeout(180);
-      await p.screenshot({path:path.join(os.tmpdir(),'SensHideDef-'+name+'.png')});
+      await p.screenshot({path:path.join(os.tmpdir(),'敏感信息隐藏的攻防对抗系统-'+name+'.png')});
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow');
     };
     async function download(act){
@@ -24,7 +24,7 @@ const path=require('node:path'),os=require('node:os');
     await p.goto(process.env.DEMO_URL||require('node:url').pathToFileURL(process.cwd()+'/index.html').href);
     await p.fill('#password','admin123');await click('#loginForm button');
     await p.waitForURL('**/systems.html');await shot('systems');
-    assert.match(await p.locator('a[href="placeholder.html"] h3').innerText(),/SensHideDef$/);
+    assert.match(await p.locator('a[href="placeholder.html"] h3').innerText(),/^敏感信息隐藏的攻防对抗系统$/);
     await link('secfed.html');await link('admin.html#jobs');
     await p.locator('#view-jobs.active').waitFor();
     await link('ui_demo.html');await p.fill('#rounds','1');await click('#btnGenerate');
@@ -36,7 +36,7 @@ const path=require('node:path'),os=require('node:os');
     }
     await p.selectOption('#speed','4');await a('saveSettings');
     await link('#mask');await shot('fields');
-    assert.match(await p.title(),/^SensHideDef/);
+    assert.match(await p.title(),/^敏感信息隐藏的攻防对抗系统/);
     await p.locator('input[type=file]:visible').setInputFiles({name:'test.csv',mimeType:'text/csv',buffer:Buffer.from('phone,public\n13800000000,"hello,there"')});
     await p.getByText('test.csv').waitFor();
     await a('next');await a('mask');
@@ -48,7 +48,7 @@ const path=require('node:path'),os=require('node:os');
     await p.locator('[data-act=exportTrain]').waitFor();await shot('training');
     assert.equal((await download('exportTrain')).history.length,10);
     const html=await download('html');
-    assert.match(html,/SensHideDef 模拟训练报告/);
+    assert.match(html,/敏感信息隐藏的攻防对抗系统 模拟训练报告/);
     assert.match(html,/Demo-Model/);
     assert.match(html,/<polyline/);
     await a('reset');
@@ -71,6 +71,6 @@ const path=require('node:path'),os=require('node:os');
     await p.waitForURL('**/systems.html');await link('placeholder.html');await shot('mobile-portal');
     await link('sendef.html#logs');assert.equal((await download('exportLogs')).length,4);
     assert.equal(errors.length,0);
-    console.log('Both systems and all SensHideDef workflows passed');
+    console.log('两个系统入口和全部客户端流程测试通过');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

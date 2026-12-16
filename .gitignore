@@ -5,4 +5,4 @@ test-results/
 *.log
 .env*
 
-/SensHideDef-platform.zip
+/敏感信息隐藏的攻防对抗系统-离线包.zip
